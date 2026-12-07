@@ -4041,6 +4041,7 @@ function debuffKinds(e) { return e ? DEBUFF_KEYS.filter(k => (e.st[k] || 0) > 0)
    フォームは毎ターン最初の同じ種類のカード（アタック相方→最初のアタック／スキル相方→最初のスキル）を使った直後に1回だけ発動する。
    FORM[id](lv)：相方として刻まれたときの「元の量」（素材レベル反映後の値）。発動時はすべて1/3量（v3.9。v3.8までは半量。端数切り上げ）。例外：アタック相方の deb＝主たるデバフを量1
      dmg  1ヒット分の基礎ダメージ（数値、または状態で決まるカードは対象を受け取る関数＋表示用 dd）。筋力・脱力・脆弱・帯電・追加効果は乗らない固定ダメージ
+          （fb14：紋章レリックだけは、刻印元カードが付与カードなら1回分ごとに+3＝formSeal。基礎0の回には乗らない）
      deb  アタック相方の主たるデバフ（説明文で最初に付与するもの）。量1（スタンは1ターン）
      blk ブロック／draw 引く枚数／str 筋力／en エナジー／eTg 対象へのデバフ（スキル相方）／eAll 敵全体へのデバフ（スキル相方）
    フォーム化しないもの：バット投げの手札を捨てる・選球眼の手札を1枚捨てる（コスト系の副作用）、一本足打法の筋力3倍（筋力は乗らない）、裁きの雷の帯電付与・2倍（半量にできない倍化）、爆炎の燃焼3付与
@@ -4124,12 +4125,13 @@ function formIdx(parts) {
   const k = a.t === 'pow' ? 1 : 0;
   return FORM[parts[k]] ? k : -1;
 }
-// フォームの説明文（カード説明・ツールチップ共通。dmgMod の補正は通さない＝固定の値をそのまま出す）
+// フォームの説明文（カード説明・ツールチップ共通。dmgMod の補正は通さない＝固定の値をそのまま出す。fb14：紋章 formSeal だけは込みの値／関数型は「紋章+N」を併記）
 function formTxt(id, lv) {
   const x = CARDS[id], f = FORM[id](lv), atk = x.t === 'atk', out = [], who = f.all ? '敵全体に' : f.rand ? 'ランダムな敵に' : '対象に', dn = f.debN || 1;
   const pre = f.pre ? Object.keys(f.pre).map(k => `対象に${ST[k].n}<b>${f.pre[k]}</b>`).join('・') + '後、' : '';
-  if (f.dfix) out.push(f.dd);
-  else if (f.dmg !== undefined) out.push((f.n || 1) > 1 ? `${who}<b>+${thirdR(f.dmg)}</b>ダメージを<b>${f.n}</b>回（固定${f.hitc ? '・HITに数える' : ''}）` : typeof f.dmg === 'function' ? f.dd : `${who}<b>+${third(f.dmg)}</b>ダメージ（固定）`);
+  const sl = formSeal(id), sv = v => (v > 0 ? v + sl : v), sdd = t => (!sl ? t : /（固定）$/.test(t) ? t.replace(/（固定）$/, `（固定・紋章<b>+${sl}</b>）`) : `${t}（紋章<b>+${sl}</b>）`); // fb14
+  if (f.dfix) out.push(sdd(f.dd));
+  else if (f.dmg !== undefined) out.push((f.n || 1) > 1 ? `${who}<b>+${sv(thirdR(f.dmg))}</b>ダメージを<b>${f.n}</b>回（固定${f.hitc ? '・HITに数える' : ''}）` : typeof f.dmg === 'function' ? sdd(f.dd) : `${who}<b>+${sv(third(f.dmg))}</b>ダメージ（固定）`);
   if (f.splash) out.push(`使ったアタックは対象以外の敵にも、そのダメージの${frTxt()}（固定・最低1）`);
   if (f.dbl) out.push(`対象の${ST[f.dbl].n}を2倍`);
   if (f.eachBlk) out.push(`ヒットごとにブロック<b>${f.eachBlk}</b>`);
@@ -4162,9 +4164,10 @@ function sdShort(h) {
 function formShort(id, lv) {
   const x = CARDS[id], f = FORM[id](lv), atk = x.t === 'atk', o = [], rd = f.all ? '全体' : f.rand ? 'ランダム' : '', dn = f.debN || 1;
   const pre = f.pre ? Object.keys(f.pre).map(k => `${ST[k].n}<b>${f.pre[k]}</b>`).join('・') + '→' : '';
-  if (f.dfix) { const m = /<b>(\d+)<\/b>/.exec(f.dd || ''); o.push(f.ds || `<b>${m ? m[1] : 0}</b>＋筋力ダメージ`); }
-  else if (f.dmg !== undefined && (f.n || 1) > 1) o.push(`${rd}+<b>${thirdR(f.dmg)}</b>ダメージ×<b>${f.n}</b>`);
-  else if (f.dmg !== undefined) { const m = typeof f.dmg === 'function' ? /<b>\+(\d+)<\/b>/.exec(f.dd || '') : null; o.push(typeof f.dmg === 'function' ? (f.ds ? f.ds : m ? `+<b>${m[1]}</b>ダメージ` : '固定ダメージ') : `${rd}+<b>${third(f.dmg)}</b>ダメージ`); }
+  const sl = formSeal(id), sv = v => (v > 0 ? v + sl : v), ss = t => (sl ? `${t}（紋章+<b>${sl}</b>）` : t); // fb14：紋章
+  if (f.dfix) { const m = /<b>(\d+)<\/b>/.exec(f.dd || ''); o.push(ss(f.ds || `<b>${m ? m[1] : 0}</b>＋筋力ダメージ`)); }
+  else if (f.dmg !== undefined && (f.n || 1) > 1) o.push(`${rd}+<b>${sv(thirdR(f.dmg))}</b>ダメージ×<b>${f.n}</b>`);
+  else if (f.dmg !== undefined) { const m = typeof f.dmg === 'function' ? /<b>\+(\d+)<\/b>/.exec(f.dd || '') : null; o.push(typeof f.dmg === 'function' ? ss(f.ds ? f.ds : m ? `+<b>${m[1]}</b>ダメージ` : '固定ダメージ') : `${rd}+<b>${sv(third(f.dmg))}</b>ダメージ`); }
   if (f.splash) o.push(`全体化${FRC[0]}/${FRC[1]}`);
   if (f.dbl) o.push(`${ST[f.dbl].n}2倍`);
   if (f.eachBlk) o.push(`毎ヒット ブロック+<b>${f.eachBlk}</b>`);
@@ -4405,7 +4408,8 @@ const RELICS = {
    ・氷結：氷のフォーク／魔法のバット／氷壁／吹雪／凍結封印（氷砕打法は氷結を消費するだけ＝対象外）
    ・帯電：稲妻スライダー／魔法のバット／連鎖雷／裁きの雷／雷鳴ラッシュ
    合成カード：即時に効く素材（フォームの相方は除く・発動済みの初回素材は除く）のどちらか、または追加効果（R4 燃焼／R5 氷結／U4 燃焼・氷結・帯電）が付与するなら、
-   そのカードの攻撃ダメージ（hit／hitAll／hitRand＝atkDmg を通るもの）すべてに+3。フォームの発動ダメージは従来どおり固定（レリックを含む補正は乗らない） */
+   そのカードの攻撃ダメージ（hit／hitAll／hitRand＝atkDmg を通るもの）すべてに+3。
+   fb14：フォームの発動ダメージにも乗る（刻印元カードが対象なら、ダメージ1回分ごとに紋章1つにつき+3＝formSeal。紋章以外の補正は従来どおり乗らない） */
 const AP_CARDS = {
   burn: ['fireball', 'spellblade', 'inferno', 'explode', 'soulfire', 'guren'],
   frost: ['icebolt', 'spellblade', 'frostwall', 'blizzard', 'freezeseal'],
@@ -4424,6 +4428,9 @@ function cardAP(c) {
   return o;
 }
 function sealAdd(ap) { let n = 0; if (ap) Object.keys(SEAL).forEach(k => { if (ap[k] && has(SEAL[k][0])) n += BAL[SEAL[k][1]]; }); return n; }
+// fb14：フォームの発動ダメージに乗る紋章の量（刻印元カード id 基準。CUR_AP＝使ったカードは見ない＝二重に乗らない）。
+//   戦闘外・セーブ読込前・定義前（TDZ）など判定できない文脈では 0（表示を壊さない）
+function formSeal(id) { try { return S && Array.isArray(S.relics) && CARDS[id] ? sealAdd(cardAP({ id })) : 0; } catch (e) { return 0; } }
 
 /* ===================== ポーション (7種) ===================== */
 const POTIONS = {
@@ -4527,7 +4534,7 @@ const KW = [
   { k: '捨てる', re: /捨て/, ic: '🗑', d: '手札のカードを捨て札に置く（あとでまた山札に戻ってくる）。ターン終了時に残った手札が捨て札に行くのは「効果で捨てる」に含まない。' },
   { k: '廃棄', re: /廃棄/, ic: '🔥', d: '使うとこの戦闘中は消える（捨て札に行かない）。次の戦闘ではまたデッキに戻る。' },
   { k: 'HPを失う', re: /HPを\S*失う/, ic: '💔', d: 'ブロックでは防げない。自分のHPが直接減る。' },
-  { k: 'フォーム', re: /フォーム/, ic: '🔖', d: 'パワーをアタック／スキルと合成すると、相方は「フォーム」として刻まれる。毎ターン最初の同じ種類のカード（アタック／スキル）を使った直後に1回だけ、相方の効果の3分の1（端数切り上げ）が自動で発動する（ダメージは固定値）。フォームはアタック1つ・スキル1つまで（新しく刻むと同じ種類の古いフォームと入れ替わる）。' },
+  { k: 'フォーム', re: /フォーム/, ic: '🔖', d: 'パワーをアタック／スキルと合成すると、相方は「フォーム」として刻まれる。毎ターン最初の同じ種類のカード（アタック／スキル）を使った直後に1回だけ、相方の効果の3分の1（端数切り上げ）が自動で発動する（ダメージは固定値。紋章レリックだけは刻印元のカードが対象なら1回ごとに乗る）。フォームはアタック1つ・スキル1つまで（新しく刻むと同じ種類の古いフォームと入れ替わる）。' },
   { k: '毎ターン', re: /毎ターン|ターン終了時/, ic: '⏳', d: 'パワーの効果。使った戦闘のあいだ、毎ターン自動で発動し続ける。' },
   { k: 'エリート・ボス', re: /エリート|ボス/, ic: '👑', ui: 'crown', d: 'マップの😈エリート・◆中ボス・👑ボスの強敵のこと。' }
 ];
@@ -4877,6 +4884,7 @@ function lifestealHeal(dmg, m = 1) {
    ・（v3.8まで：同じ相方のフォームも別の合成カード由来なら重ねて並んだ。v3.9 からはアタック1つ・スキル1つまで＝addForm 参照）。ターン開始時（startPlayerTurn）に used を戻す
    ・発動は playCard の効果処理が終わった直後（そのカードの BFX はもう解除済み）。さらに発動中は BFX を null にし、
      ダメージは atkDmg を通さず dmgEnemy(…, isAtk=false) へ固定値を、ブロックは bB を通さない formBlock で直接足す（追加効果・筋力などの倍率フックを一切通さない）
+     fb14：例外として紋章レリック（formSeal＝刻印元カード基準）だけは1回分ごとに加算（fireOne の中＝通常トリガー・S8 即時・捨て時のすべてに効く）
    ・fb3 P3：m（例外枠A の2倍）と fr（R7＝1/2・U6＝2/3。既定 1/3）を持つ。表示も発動も formCtx の中で計算する */
 function formCtx(f, fn) { return withFr(f.fr, () => withV(f.m, fn)); }
 // v3.9 合成ナーフ第1段階：フォームはアタック枠1つ＋スキル枠1つまで。
@@ -4905,7 +4913,7 @@ function formBlock(n) { if (n <= 0) return; n += gshiftAdd(n); C.p.block += n; /
 // フォーム1つ分の発動（kind：'atk'／'skl'、e：アタックのフォームの対象）。noUse＝このターンの発動回数を消費しない（追加効果 S8 の即時発動）
 function fireOne(f, kind, e, noUse) {
   formCtx(f, () => {
-    const F = FORM[f.id](f.lv), x = CARDS[f.id], msg = [], dn = F.debN || 1;
+    const F = FORM[f.id](f.lv), x = CARDS[f.id], msg = [], dn = F.debN || 1, sl = formSeal(f.id); // fb14：紋章（刻印元基準）
     if (!noUse) f.used = true;
     CUR_EL = x.el;
     // fb8（項目7）：先行デバフ（対象へ・量は固定）→ ダメージ（多段・ランダム対象・ヒットごとの効果）→ 主たるデバフ（複数可）
@@ -4916,7 +4924,7 @@ function fireOne(f, kind, e, noUse) {
       const T = F.all ? alive() : null, n = F.n || 1; let tot = 0, hits = 0, per = 0;
       for (let i = 0; i < (T ? T.length : n); i++) {
         const t = T ? T[i] : F.rand ? (alive().length ? pick(alive()) : null) : (live(e) ? e : null); if (!t) break; if (!live(t)) continue;
-        const d = F.dfix ? Math.max(0, F.dfix(t)) : n > 1 ? thirdR(F.dmg) : third(Math.max(0, typeof F.dmg === 'function' ? F.dmg(t) : F.dmg));
+        const d0 = F.dfix ? Math.max(0, F.dfix(t)) : n > 1 ? thirdR(F.dmg) : third(Math.max(0, typeof F.dmg === 'function' ? F.dmg(t) : F.dmg)), d = d0 > 0 ? d0 + sl : d0; // fb14：1回分ごとに紋章
         if (F.hitc) formHit(t, d); else if (d > 0) dmgEnemy(t, d, false);
         tot += d; per = d; hits++;
         if (F.eachDeb && t.hp > 0) applyE(t, F.eachDeb, 1);
@@ -11152,7 +11160,7 @@ function idleStyle(period = 2400) { return `animation-delay:-${Date.now() % peri
 const ZONE_N = { 1: '塔の入口・石造りの通路', 2: '中庭・図書館', 3: '玉座への回廊・炎の間', 4: '魔王の間' };
 const GAME_TITLE = 'STRAY SLUGGER';
 // fb8（項目12）：ビルド番号（タイトル右下・現在地モーダルに表示）。公開のたびに更新する（スマホ版の再同期時に監督が番号を合わせる）
-const BUILD_NO = '2026-12-04.27';
+const BUILD_NO = '2026-12-04.28';
 // 起動時に前回のビルド番号（localStorage ss_last_build）と比べ、変わった初回の起動だけタイトルに「新版に更新されました」を出す
 //   （キーが無い＝この機能より前の版から来た場合も「変わった」扱い。キャッシュで古い版を見ていないかの確認用）
 const BUILD_NEW = (() => { try { if (typeof localStorage === 'undefined') return null; const prev = localStorage.getItem('ss_last_build'); if (prev === BUILD_NO) return null; localStorage.setItem('ss_last_build', BUILD_NO); return prev || '-'; } catch (e) { return null; } })();
@@ -11846,13 +11854,14 @@ function pwChips() {
   (C.forms || []).forEach(f => formCtx(f, () => {
     const F = FORM[f.id](f.lv), atk = f.t === 'atk';
     let ic, v;
-    if (atk) { ic = uiIc('node_battle', '⚔', 'gi-st gi-nw'); v = typeof F.dmg === 'number' ? '+' + third(F.dmg) : '+α'; }
+    const sl = formSeal(f.id); // fb14：紋章（刻印元基準）
+    if (atk) { ic = uiIc('node_battle', '⚔', 'gi-st gi-nw'); const fd = typeof F.dmg === 'number' ? ((F.n || 1) > 1 ? thirdR(F.dmg) : third(F.dmg)) : null; v = fd === null ? '+α' : '+' + (fd > 0 ? fd + sl : fd); }
     else if (F.blk) { ic = blkIc(); v = '+' + third(F.blk); }
     else if (F.draw && !F.str) { ic = uiIc('deck', '🃏', 'gi-st'); v = third(F.draw); }
     else if (F.en) { ic = uiIc('energy', '⚡', 'gi-st'); v = '+' + third(F.en); }
     else if (F.str) { ic = stIc('str'); v = '+' + third(F.str); }
     else { const k = Object.keys(F.eTg || F.eAll || {})[0] || 'weak'; ic = stIc(k); v = third((F.eTg || F.eAll)[k] || 1); }
-    const tip = `🔖 フォーム：${f.nm}\n${plain(formTxt(f.id, f.lv))}\n${f.used ? '✔ このターンは発動済み（次のターン開始時に戻る）' : 'このターンはまだ発動していない'}\nパワー合成で刻まれた効果：この戦闘中ずっと有効。固定値（筋力・脱力・脆弱は乗らない）。`;
+    const tip = `🔖 フォーム：${f.nm}\n${plain(formTxt(f.id, f.lv))}\n${f.used ? '✔ このターンは発動済み（次のターン開始時に戻る）' : 'このターンはまだ発動していない'}\nパワー合成で刻まれた効果：この戦闘中ずっと有効。固定値（筋力・脱力・脆弱は乗らない）${sl ? `。紋章+${sl}は1回ごとに加算済み` : ''}。`;
     out.push(`<span class="st good pw fm${f.used ? ' used' : ''}" data-tip="${tip}"><i class="fmk">刻</i>${ic}<b>${v}</b></span>`);
   }));
   return out.join('');
