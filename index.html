@@ -1932,6 +1932,13 @@ html.lite .fu-rbr{display:none}
 }
 .card.stx .cdesc{font-size:16px;line-height:1.2;padding:3px 4px}.card.stx .cdesc b{font-size:17px}
 @media (max-width:600px){.card.stx .cdesc{font-size:14px;line-height:1.18;padding:2px 3px}.card.stx .cdesc b{font-size:15px}.card.stx .cdesc b.dmv s{font-size:13px}}
+/* fb11（項目3）：合成カードのカード面（.sshort）で長文が上下に切れる→行間・余白を詰め、説明を16px一律（PC・スマホ共通／カード面だけの例外。全文表示は18px）、イラスト欄をスマホ44px・PC−22px（.bn は既存の 52/34px 指定が優先）。万一溢れても上端は切らない（safe center） */
+.card.sshort .cdesc{justify-content:safe center}.card.sshort .cdesc > span{gap:2px}
+.card.super.sshort .cdesc{font-size:16px;padding:2px 4px}.hand.dense .card.super.sshort .cdesc{padding-left:28px}
+.card.super.sshort .ssp{font-size:16px;line-height:1.12}.card.super.sshort .cdesc b,.card.super.sshort .ssp em{font-size:16px}.card.super.sshort .cdesc b.dmv s{font-size:14px}.card.super.sshort .exo{font-size:13px}
+.card.super.sshort .cart{height:52px}@media (max-height:860px){.card.super.sshort .cart{height:34px}}@media (max-width:600px){.card.super.sshort .cart{height:44px}}
+.card.super.sshort.bn .ssp:not(.ssb){-webkit-line-clamp:1} /* 追加効果つき：追加効果の段（2行／例外枠3行）を優先し、素材の段は1行（全文はⓘ／ホバー／拡大） */
+@media (max-width:600px){.card.super.sshort.bnx .ssp:not(.ssb){line-height:1.04;padding-top:0;padding-bottom:0}.card.super.sshort.bnx .cdesc > span{gap:1px}} /* 例外枠（3行）はスマホだけ素材の段（1行）の行間を詰める（追加効果の段は 1.12 のまま＝字形が clamp で欠けない。文字は16px） */
 .sfrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-width:900px;margin:0 auto}.sfrow .sfull{flex:1 1 300px;margin-top:4px}
 .card .exo{font-style:normal;font-size:14px;margin-right:3px;padding:0 3px;border-radius:4px;background:#5a3a8a;color:#f0e0ff;font-weight:900}.card .exo.used{background:#555;color:#bbb}
 .card .exdone{opacity:.5;filter:grayscale(1)}
@@ -1970,12 +1977,12 @@ html.lite .fu-rbr{display:none}
 @media (max-width:600px){
   #app{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
   .actbar{gap:8px;flex-wrap:nowrap}
-  .actbar .btn,.actbar .btn.big,.rwconf .rwbtns .btn.big{min-height:48px;font-size:18px;padding:8px 8px;flex:1 1 auto;min-width:0;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .actbar .btn,.actbar .btn.big,.rwconf .rwbtns .btn.big{min-height:58px;font-size:20px;padding:8px 10px;flex:1 1 auto;min-width:0;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .actbar .btn.primary,.rwconf .rwbtns .btn.big.primary{flex:1.4 1 auto}
   .zoomov.pa > .actbar{align-self:stretch}
   .actbar.fix{position:fixed;left:0;right:0;bottom:0;z-index:35;margin:0;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
     background:rgba(16,12,24,.97);border-top:2px solid #4a3c62;box-shadow:0 -6px 16px rgba(0,0,0,.65)}
-  body.hasbar #app{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  body.hasbar #app{padding-bottom:calc(92px + env(safe-area-inset-bottom))} /* fb11（項目2）：ボタン 58px/20px に連動 */
   .modal.pa,.zoomov.pa{display:flex;flex-direction:column;overflow:hidden;padding:12px 6px 0}
   .zoomov.pa{padding:0}
   .modal.pa > .pa-sc,.zoomov.pa > .pa-sc{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -5029,7 +5036,7 @@ function cardHTML(c, opts = {}) {
   const up = c.up || c.id === 'super';
   const cls = ['card', RCLS[d.r], 't-' + d.t];
   if (c.id === 'super') cls.push('super');
-  if (c.id === 'super' && d.bonus) cls.push('bn', 'bn-' + d.bonus.r); // fb3 P3：追加効果のレア度の枠色
+  if (c.id === 'super' && d.bonus) cls.push('bn', 'bn-' + d.bonus.r, ...(BONUS[d.bonus.id] && BONUS[d.bonus.id].ex ? ['bnx'] : [])); // fb3 P3：追加効果のレア度の枠色（fb11：例外枠 XA/XB は bnx）
   if (c.up && c.id !== 'super') cls.push('upg');
   if (opts.off) cls.push('off');
   if (opts.sel) cls.push('sel');
@@ -5868,7 +5875,7 @@ function enemyAct2(idx) {
   }
   const steps = [];
   for (const a of it.a) {
-    if (a.k === 'atk') for (let h = 0; h < a.n; h++) steps.push({ hit: true, multi: a.n > 1, f: () => { e.atkAt = Date.now(); AU.se('enemyatk'); dmgPlayer(enemyDmg(e, a.v)); if (a.n > 1) fxq({ k: 'txt', who: idx, t: `${h + 1}/${a.n}`, col: '#ffb0a0' }); } });
+    if (a.k === 'atk') for (let h = 0; h < a.n; h++) steps.push({ hit: true, multi: a.n > 1, f: () => { e.atkAt = Date.now(); AU.se('enemyatk'); dmgPlayer(enemyDmg(e, a.v)); } }); /* fb11（項目1）：ヒットごとの h/N 浮遊テキストは削除（予告の ×N は残す） */
     else steps.push({ hit: false, f: () => doEffect(e, a, idx) });
   }
   let si = 0;
@@ -10929,7 +10936,7 @@ function idleStyle(period = 2400) { return `animation-delay:-${Date.now() % peri
 const ZONE_N = { 1: '塔の入口・石造りの通路', 2: '中庭・図書館', 3: '玉座への回廊・炎の間', 4: '魔王の間' };
 const GAME_TITLE = 'STRAY SLUGGER';
 // fb8（項目12）：ビルド番号（タイトル右下・現在地モーダルに表示）。公開のたびに更新する（スマホ版の再同期時に監督が番号を合わせる）
-const BUILD_NO = '2026-12-04.23';
+const BUILD_NO = '2026-12-04.24';
 // 起動時に前回のビルド番号（localStorage ss_last_build）と比べ、変わった初回の起動だけタイトルに「新版に更新されました」を出す
 //   （キーが無い＝この機能より前の版から来た場合も「変わった」扱い。キャッシュで古い版を見ていないかの確認用）
 const BUILD_NEW = (() => { try { if (typeof localStorage === 'undefined') return null; const prev = localStorage.getItem('ss_last_build'); if (prev === BUILD_NO) return null; localStorage.setItem('ss_last_build', BUILD_NO); return prev || '-'; } catch (e) { return null; } })();
