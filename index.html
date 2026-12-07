@@ -1735,6 +1735,64 @@ body.onend #snd{left:12px;right:auto;top:12px;bottom:auto}
 @media (min-width:601px){body.onhow #snd{display:none}.hw-snd{display:flex;gap:8px;margin-left:auto}.hw-snd .sbtn .sw{display:none}}
 /* v3.5 P1.5（12）：遊び方3ページ目（戦闘画面①）は、高さ720px前後のPCで「前へ／次へ」が画面の下に隠れていた。横幅に余裕があるときは図と説明を左右に並べて高さを抑える */
 @media (min-width:900px) and (max-height:820px){.hw-body:has(> .hw-mock2){flex-direction:row;align-items:center}.hw-body:has(> .hw-mock2) > .hw-mock2{flex:1 1 520px;min-width:0}.hw-body:has(> .hw-mock2) > .hw-legend{flex:1 1 360px;min-width:0}}
+/* fb9（項目1）：縦画面オンリー化に伴い、横向きレイアウト（land クラス）・強制回転ラッパー・回転ボタンを撤去。
+   #app の下余白（旧 56px 固定）は、右下の固定サウンドバー（2段）が出るタイトル等の HUD なし画面だけに付ける（固定の決定バー .actbar.fix の画面は本体の body.hasbar 側の余白） */
+@media (max-width:600px){body:not(.hashud):not(.sndflow):not(.hasbar) #app{padding-bottom:calc(110px + env(safe-area-inset-bottom))}}
+/* タイトル画面隅のビルド番号（右下のサウンドボタンと重ならない位置に固定表示） */
+.buildno{position:fixed;right:10px;bottom:60px;z-index:94;font-size:12px;color:#8a82a0;letter-spacing:.08em;pointer-events:none}
+/* スマホ幅：#snd は BGM／SE／軽量／省電力 の4ボタンで横に広がるため、右下で2段に折り返し、ビルド番号もその上へ逃がす */
+@media (max-width:600px){
+  #snd{max-width:200px;flex-wrap:wrap;justify-content:flex-end}
+  .buildno{bottom:112px}
+}
+/* ===== 省電力モード（スマホの発熱対策） =====
+   box-shadow／background-position／filter を毎フレーム再描画する常時アニメーションは
+   スマホの GPU/CPU を回し続けて発熱の主因になるため、装飾系の無限アニメーションを止める。
+   攻撃・被弾などの一時的なアクション演出と、transform だけの待機モーションは残す。 */
+body.eco .card .cico img{animation:none;will-change:auto}
+body.eco .card.r-rare::after,body.eco .card.r-srare::after,body.eco .card.r-super::after{animation:none;opacity:0}
+body.eco .card.r-srare,body.eco .card.r-super{animation:none}
+body.eco .card.super .cart::before,body.eco .card.super .cart::after{animation:none}
+body.eco .card.super .cname{animation:none}
+body.eco .node.avail{animation:none}
+body.eco .steam{display:none}
+body.eco .barrier:not(.pop):not(.hit):not(.out){animation:none}
+body.eco .barrier .bk-in,body.eco .barrier .bk-sh>i{animation:none} /* fb9（項目4）：pop/hit/out は止めない・常時回転（bk-in）と周回（bk-sh）を止める（::before の bsheen は SVG 化で廃止） */
+body.eco .end-dkp{display:none}
+body.eco .field.climax::after{animation:none}
+body.eco #vig.low,body.eco #vig.crit{animation:none}
+body.eco .hpbar.hero.low,body.eco .hpbar.hero.crit{animation:none}
+body.eco .st.stunchip{animation:none}
+body.eco .pslot.has.full{animation:none}
+body.eco .zzz{display:none}
+body.eco .dizzy{animation:none}
+body.eco .sway{animation:none}
+body.eco .tgmark{animation:none}
+body.eco .sparkle{animation:none}
+body.eco .pxfire i{animation:none}
+body.eco .breath{animation:none}
+/* 画面が裏に回っている間は全アニメーションを止める（発熱・電池消費の抑制） */
+body.bghide *,body.bghide *::before,body.bghide *::after{animation-play-state:paused!important}
+/* v3.6試作（メモ7）：合成の3候補（安定型・特化型・ギャンブル型）と特性バッジ・特性/性質の説明 */
+.fc-lead{font-size:18px;margin:4px 0 10px}
+.fc-note{font-size:18px;margin-top:10px;color:#ffe6a8}
+.fcands{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:100%}
+.fcand{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 10px 12px;border-radius:14px;background:rgba(0,0,0,.38);border:2px solid #6a4a9a;min-width:0;max-width:100%;box-sizing:border-box}
+.fcand.v-focus{border-color:#4ad8ff}
+.fcand.v-gamble{border-color:#ff6a5a}
+.fc-lab{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;font-size:18px}
+.fc-v{color:#ffe08a}
+.fcand.v-focus .fc-v{color:#8ae8ff}
+.fcand.v-gamble .fc-v{color:#ff9a8a}
+.fc-t{color:#ffc8ff}
+.fc-vd{font-size:18px;color:#d8d0e0}
+.fc-go{min-width:150px}
+.card .trb{position:absolute;right:3px;top:3px;z-index:4;font-style:normal;font-size:18px;line-height:22px;padding:0 6px;border-radius:8px;background:linear-gradient(#fff6c0,#ffb84a);color:#3a0a4a;border:2px solid #3a0a4a;font-weight:900;white-space:nowrap;pointer-events:none}
+.card .sdv,.card .sdt{display:block;text-align:left;padding:1px 4px;border-radius:3px;line-height:1.22}
+.card .sdv{background:rgba(74,216,255,.16);border-left:3px solid #4ad8ff;color:#bff0ff}
+.card .sdv.g{background:rgba(255,90,90,.16);border-left-color:#ff6a5a;color:#ffd0c8}
+.card .sdt{background:rgba(255,224,138,.14);border-left:3px solid #ffe08a;color:#fff2c8}
+.card .sdt i{font-style:normal;font-weight:900;color:#3a0a4a;background:#ffe08a;border-radius:4px;padding:0 4px;margin-right:4px}
 /* fb3 P3（項目5）：合成の追加効果（レア度の色：レア＝青／スーパーレア＝紫〜金／ウルトラレア＝虹）・炉の炎・化ける条件のヒント */
 .card .sdb,.sfull .sdb,.cinfo-eff .sdb{display:block;text-align:left;margin:3px 0;padding:2px 6px;border-radius:4px;line-height:1.3;border:2px solid #5ab0ff;background:rgba(40,110,220,.2);color:#e0f0ff}
 .card .sdb i,.sfull .sdb i,.cinfo-eff .sdb i,.card .ssb i,.fu-bt i{display:block;font-style:normal;font-weight:900;font-size:18px;color:#9fd4ff}
@@ -3695,6 +3753,9 @@ const SPR = (() => {
 const IS_TEST = (typeof window !== 'undefined' && window.__TEST__ === true);
 // フォント刷新（2026-12-04）：表示数字を Press Start 2P（.num）で包む
 const numS = v => `<span class="num">${v}</span>`;
+/* fb9（項目1）：回転撤去。実効ビューポート＝innerWidth／innerHeight（旧・回転モード／座標変換／横持ち判定の関数は削除） */
+function effW() { return typeof window !== 'undefined' ? window.innerWidth : 1200; }
+function effH() { return typeof window !== 'undefined' ? window.innerHeight : 800; }
 const $ = id => document.getElementById(id);
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -6136,11 +6197,16 @@ const AU = (() => {
   const BGM_KEEP = (() => { try { return ((navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && matchMedia('(pointer:coarse)').matches)) ? 1 : 3; } catch (e) { return 3; } })();
   // 発熱・負荷対策：先読みスケジューラの間隔を 25ms→75ms（毎秒40回→約13回の起床）にし、そのぶん先読みを 0.18秒→0.3秒に広げて音切れ耐性は従来以上に保つ
   const TICK_MS = 75, LOOKAHEAD = 0.3;
+  // 省電力モード ON のときはスケジューラの起床間隔を広げ、先読みも広げて音切れを防ぐ（発熱対策）
+  const tickMs = () => st.eco ? 150 : TICK_MS;
+  const aheadSec = () => st.eco ? 0.5 : LOOKAHEAD;
   let hiddenPaused = false, ticks = 0, skipped = 0;
   const LV = [1, 0.6, 0.3, 0];            // 音量の段階（最後はミュート）
-  const st = { bgm: 0, se: 0 };            // 初期状態は「大」（ミュートではない）
+  const st = { bgm: 0, se: 0, eco: 0 };
+  // 省電力モード：タッチ端末（スマホ等）では初期 ON。発熱対策として重い常時演出を止める
+  try { if ((navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && matchMedia('(pointer:coarse)').matches)) st.eco = 1; } catch (e) { /* noop */ }            // 初期状態は「大」（ミュートではない）
   // 保存された音量を復元（ミュートは復元しない＝開き直すと必ず音が出る状態から始まる）
-  try { const sv = JSON.parse(localStorage.getItem('ss_snd_v31') || 'null'); if (sv) { st.bgm = (sv.bgm | 0) % 3; st.se = (sv.se | 0) % 3; } } catch (e) { /* 保存なし */ }
+  try { const sv = JSON.parse(localStorage.getItem('ss_snd_v31') || 'null'); if (sv) { st.bgm = (sv.bgm | 0) % 3; st.se = (sv.se | 0) % 3; if (sv.eco != null) st.eco = (sv.eco | 0) % 2; } } catch (e) { /* 保存なし */ }
   function save() { try { localStorage.setItem('ss_snd_v31', JSON.stringify(st)); } catch (e) { /* noop */ } }
   const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
   const midi = n => { const m = /^([A-G][#b]?)(-?\d)$/.exec(n); return m ? NOTE[m[1]] + (+m[2] + 1) * 12 : null; };
@@ -6309,7 +6375,7 @@ const AU = (() => {
       if (nextT < ctx.currentTime - 0.3) nextT = ctx.currentTime + 0.05; // タブが裏に回って遅れたら追いつく（先頭には戻さない）
       // 発熱・負荷対策：BGMがミュートのときは発音ノードを作らない（音量0のピアノ音を合成し続けていた）。再生位置（step）は進めるので、ミュート解除で曲の続きから鳴る
       const silent = vol('bgm') <= 0;
-      while (nextT < ctx.currentTime + LOOKAHEAD) {
+      while (nextT < ctx.currentTime + aheadSec()) {
         if (silent) { nextT += sd; step++; skipped++; continue; }
         const i = step % N, bar = Math.floor(i / 8), bi = i % 8, c = sg.c[bar % sg.c.length];
         const sw = sg.swing && bi % 2 ? sd * sg.swing : 0, t = nextT + sw;
@@ -6353,7 +6419,7 @@ const AU = (() => {
   }
   function synStart(n) {
     syn = n; nextT = Math.max(ctx.currentTime + 0.1, jingleEnd + 0.4);
-    if (n && !timer && !hiddenPaused) timer = setInterval(tick, TICK_MS);
+    if (n && !timer && !hiddenPaused) timer = setInterval(tick, tickMs());
   }
   /* ===================== v3.5 P3：実音源（OpenTracks の BGM・効果音ラボの効果音） ===================== */
   // 埋め込みの base64 MP3 は使う直前に1回だけデコードしてキャッシュする。BGM のデコード済みデータは大きい（90秒の曲で約30MB）ので最大3曲だけ持つ
@@ -6446,12 +6512,14 @@ const AU = (() => {
         if (timer) { clearInterval(timer); timer = null; }
         hiddenPaused = true;
         if (ctx && ctx.state === 'running') { const pr = ctx.suspend(); if (pr && pr.catch) pr.catch(() => {}); }
+        try { if (document.body) document.body.classList.add('bghide'); } catch (e) { /* noop */ }
       } else {
         if (!hiddenPaused) return;
         hiddenPaused = false;
+        try { if (document.body) document.body.classList.remove('bghide'); } catch (e) { /* noop */ }
         // iPhone で操作なしの resume が拒否されても、次のタップの unlock() で resume される
         if (ctx && ctx.state !== 'running' && unlocked) { const pr = ctx.resume(); if (pr && pr.catch) pr.catch(() => {}); }
-        if (ctx && syn && !timer) { if (nextT < ctx.currentTime) nextT = ctx.currentTime + 0.05; timer = setInterval(tick, TICK_MS); }
+        if (ctx && syn && !timer) { if (nextT < ctx.currentTime) nextT = ctx.currentTime + 0.05; timer = setInterval(tick, tickMs()); }
       }
     } catch (e) { /* noop */ }
   }
@@ -6807,10 +6875,15 @@ const AU = (() => {
     try { const a = document.activeElement; if (a && a.classList && a.classList.contains('sbtn')) a.blur(); } catch (e) { /* noop */ }
     try { if (typeof TIP !== 'undefined' && TIP.tgt && TIP.tgt.classList && TIP.tgt.classList.contains('sbtn')) TIP.hide(); } catch (e) { /* noop */ }
   }
+  // 省電力モードの ON/OFF を body のクラスへ反映（CSS 側で重い常時アニメーションを止める）
+  function applyEco() { try { if (document.body) document.body.classList.toggle('eco', st.eco === 1); } catch (e) { /* noop */ } }
+  function restartTimer() { if (timer) { clearInterval(timer); timer = null; } if (syn && !hiddenPaused) timer = setInterval(tick, tickMs()); }
+  function ecoCycle() { try { st.eco = st.eco ? 0 : 1; save(); applyEco(); restartTimer(); ui(); } catch (e) { /* 音の処理の失敗でゲームの操作を止めない */ } finally { release(); } }
   function label(k) { const v = st[k]; return v === 3 ? '✕' : '▮▮▮'.slice(0, 3 - v) + '▯▯'.slice(0, v > 0 ? v : 0); }
   // ミュート／音量ボタン（BGM・SE別）。押すたびに 大→中→小→ミュート
-  function btns() {
+  function btns(withEco) {
     return ['bgm', 'se'].map(k => `<button type="button" draggable="false" data-k="${k}" class="sbtn ${st[k] === 3 ? 'mute' : ''}" onclick="AU.cycle('${k}')" data-tip="${k === 'bgm' ? 'BGM' : '効果音'}の音量：${['大', '中', '小', 'ミュート'][st[k]]}\n押すたびに 大→中→小→ミュート">${k === 'bgm' ? '🎵<span class="sw"> BGM</span>' : '🔊<span class="sw"> SE</span>'} <b>${label(k)}</b></button>`).join('') + (typeof LITE !== 'undefined' ? LITE.btn() : '')
+      + (withEco ? `<button type="button" draggable="false" data-k="eco" class="sbtn ${st.eco ? '' : 'mute'}" onclick="AU.ecoCycle()" data-tip="省電力モード：${st.eco ? 'ON' : 'OFF'}\nONにすると光る演出などの常時アニメーションと粒子を抑え、BGMの処理間隔も広げてスマホの発熱を抑えます">🔋<span class="sw"> 省電力</span> <b>${st.eco ? 'ON' : 'OFF'}</b></button>` : '')
       + (econfOff() ? `<button type="button" draggable="false" data-k="econf" class="sbtn ecbtn" onclick="A.econfOn()" data-tip="ターン終了の確認：OFF\n押すと、エナジーと使えるカードが残っているときの\n「ターン終了しますか？」の確認をまた表示する">⚡<span class="sw"> 確認</span> <b>OFF</b></button>` : ''); // fb7（項目6）
   }
   // v3.5 P1.5（11）：ボタンを作り直さず、今あるボタンの表示（文字・説明・色）だけを書き換える。
@@ -6818,14 +6891,18 @@ const AU = (() => {
   function ui() {
     try {
       if (typeof document === 'undefined' || !document.querySelectorAll) return;
-      const conts = [$('snd'), ...document.querySelectorAll('.sndh')].filter(Boolean);
+      const main = $('snd');
+      const conts = [main, ...document.querySelectorAll('.sndh')].filter(Boolean);
       if (!conts.length) return;
-      const tpl = document.createElement('div'); tpl.innerHTML = btns();
-      const fresh = {}; tpl.querySelectorAll('.sbtn').forEach(b => { fresh[b.getAttribute('data-k')] = b; });
+      // 省電力ボタンは右下の固定バー（#snd）にだけ出す。HUD 内（.sndh）に出すとボタン列が広がって HUD が2段に折り返し、
+      // デッキボタンや上の UI の位置がずれてしまうため、コンテナごとにテンプレートを分けて照合する。
+      const mk = withEco => { const tpl = document.createElement('div'); tpl.innerHTML = btns(withEco); const fresh = {}; tpl.querySelectorAll('.sbtn').forEach(b => { fresh[b.getAttribute('data-k')] = b; }); return fresh; };
+      const full = mk(1), hud = mk(0);
       conts.forEach(el => {
+        const withEco = el === main, fresh = withEco ? full : hud;
         const cur = el.querySelectorAll('.sbtn');
         const same = cur.length === Object.keys(fresh).length && [...cur].every(b => fresh[b.getAttribute('data-k')]);
-        if (!same) { el.innerHTML = btns(); return; }
+        if (!same) { el.innerHTML = btns(withEco); return; }
         cur.forEach(b => {
           const nb = fresh[b.getAttribute('data-k')];
           if (b.className !== nb.className) b.className = nb.className;
@@ -6840,12 +6917,13 @@ const AU = (() => {
   function info() {
     const realSong = !!(ctx && cur && hasReal(cur) && !syn);
     const stp = realSong ? Math.floor((ctx.currentTime - rT0) * 20) : step;
-    return { song: cur, want, step: stp, switches, state: ctx ? ctx.state : 'none', bgm: st.bgm, se: st.se, bgmMuted: st.bgm === 3, seMuted: st.se === 3, timerOn: !!timer, hiddenPaused, ticks, skipped, live, seSkipped,
+    return { song: cur, want, step: stp, switches, state: ctx ? ctx.state : 'none', bgm: st.bgm, se: st.se, eco: st.eco, bgmMuted: st.bgm === 3, seMuted: st.se === 3, timerOn: !!timer, hiddenPaused, ticks, skipped, live, seSkipped,
       synth: syn, real: rcur ? rcur.name : null, realSong, realStarts: rStarts, realErr: rErr, seReal: seRealN, rseMax, decoded: Object.keys(bufs), bgmKeep: BGM_KEEP, jingle: !!jingleSrc, jingleEnd, realAt: rcur ? rcur.at : null,
       rbGain: rbG ? rbG.gain.value : null, rsGain: rsG ? rsG.gain.value : null, bgmGain: bgmG ? bgmG.gain.value : null, seGain: seG ? seG.gain.value : null,
       loop: rcur ? { ls: rcur.s.loopStart, le: rcur.s.loopEnd, loop: rcur.s.loop, dur: rcur.s.buffer.duration } : null };
   }
-  return { se, setHitPitch, prep: ks => { try { if (!ctx) return 0; let n = 0; (ks || []).forEach(k => { if (AUDX.se[k]) { n++; decode('se', k).catch(() => null); } }); return n; } catch (e) { return 0; } }, bgm: play, scene, /* fb10（項目8）：prep＝指定 SE を先にデコード */ unlock, boot, cycle, release, ui, btns, info, onVisibility, jingle, ready: () => seReadyP || Promise.resolve(), songs: () => Object.keys(SONGS).concat(RB.filter(n => !SONGS[n])), sfx: () => Object.keys(SE), realSe: () => Object.keys(AUDX.se) };
+  applyEco();
+  return { se, setHitPitch, prep: ks => { try { if (!ctx) return 0; let n = 0; (ks || []).forEach(k => { if (AUDX.se[k]) { n++; decode('se', k).catch(() => null); } }); return n; } catch (e) { return 0; } }, bgm: play, scene, unlock, boot, cycle, release, ui, btns, info, onVisibility, ecoCycle, isEco: () => st.eco === 1, jingle, ready: () => seReadyP || Promise.resolve(), songs: () => Object.keys(SONGS).concat(RB.filter(n => !SONGS[n])), sfx: () => Object.keys(SE), realSe: () => Object.keys(AUDX.se) };
 })();
 
 /* PIXELFX-BEGIN — generated by tests/pixelfx_bundle.mjs; do not edit by hand.
@@ -10115,7 +10193,7 @@ const FX = (() => {
       cx = cv.getContext('2d'); size(); window.addEventListener('resize', size); return true;
     } catch (e) { cv = null; return false; }
   }
-  function size() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+  function size() { cv.width = effW(); cv.height = effH(); }
   function sq(x, y, s, col, a) {
     if (a <= 0) return;
     cx.globalAlpha = Math.min(1, a); cx.fillStyle = col;
@@ -10123,8 +10201,13 @@ const FX = (() => {
     cx.fillRect(Math.round(x / G) * G - s / 2, Math.round(y / G) * G - s / 2, s, s);
   }
   function seg(ax, ay, bx, by, s, col, a) { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / G)); for (let j = 0; j <= n; j++) { const u = j / n; sq(ax + (bx - ax) * u, ay + (by - ay) * u, s, col, a); } }
-  function add(p) { p.t = -(p.delay || 0); parts.push(p); busy((p.delay || 0) + (p.lifeX ? p.life : Math.min(p.life, 2500))); // fb4：知覚上の尺で頭打ち。fb5：2000→2500、px() に o.life を明示した演出（lifeX：フェードして実終了する）は実 life で申告
-    if (!run) { run = true; last = performance.now(); requestAnimationFrame(loop); } }
+  const ecoOn = () => { try { return !!(AU && AU.isEco && AU.isEco()); } catch (e) { return false; } };
+  function add(p) {
+    // 省電力時：演出の要である end 付き粒子は残し、それ以外は総量を抑えて描画負荷を下げる
+    if (ecoOn() && !p.end && parts.length > 90) return;
+    p.t = -(p.delay || 0); parts.push(p); busy((p.delay || 0) + (p.lifeX ? p.life : Math.min(p.life, 2500))); // fb4：知覚上の尺で頭打ち。fb5：2000→2500、px() に o.life を明示した演出（lifeX：フェードして実終了する）は実 life で申告
+    if (!run) { run = true; last = performance.now(); requestAnimationFrame(loop); }
+  }
   function loop(now) {
     const raw = now - last, dt = Math.min(50, raw); last = now;
     const rdt = Math.min(250, Math.max(0, raw)); // fb6：p.rt の演出は実時間で進める（重いフレームでも連鎖の開始が申告時刻からずれない。250ms で頭打ち）
@@ -10149,12 +10232,12 @@ const FX = (() => {
   const PX_AY = { 'impacts/hit-spark': 17, 'impacts/blunt-hit': 24, 'impacts/crit-hit': 26, 'arcane/mana-burst': 29, 'pickups/collect-burst': 36 };
   let pxN = 0;
   const pxStat = { played: 0, skipped: 0, peak: 0, ids: {}, motes: 0, fw: 0, blaze: 0 }; // テスト・計測用（v3.7 P2：光の粒・軽い花火・地面の炎の回数も）
-  function pxScale() { const W = window.innerWidth; return W < 560 ? 2 : W >= 1700 ? 4 : 3; }
+  function pxScale() { const W = effW(); return W < 560 ? 2 : W >= 1700 ? 4 : 3; }
   // x, y：画面座標。o.k：拡大率の倍率、o.opt：エフェクトのオプション（palette, flip, seed, text…）、o.delay：遅延ms、o.feet：y を足もととして使う
   function px(id, x, y, o = {}) {
     if (typeof PXFX === 'undefined' || !ok()) return false;
     const mod = PXFX.fx[id]; if (!mod) return false;
-    const L = lite();
+    const L = lite() || ecoOn();
     if ((L && PX_HEAVY[id]) || pxN >= (L ? 3 : 10)) { pxStat.skipped++; return false; }
     const m = mod.meta, w = m.size[0], h = m.size[1], org = m.origin || [w / 2, h / 2];
     const S = Math.max(1, Math.round(pxScale() * (o.k || 1)));
@@ -10188,7 +10271,7 @@ const FX = (() => {
     return true;
   }
   function sparks(x, y, n, cols, o = {}) {
-    if (lite()) n = Math.ceil(n / 2); // v3.5 P2：軽量モードでは粒の数を半分に
+    if (lite() || ecoOn()) n = Math.ceil(n / 2); // v3.5 P2：軽量モード／省電力モードでは粒の数を半分に
     for (let i = 0; i < n; i++) {
       const a = o.ang !== undefined ? o.ang + (Math.random() - 0.5) * (o.spread || 6.28) : Math.random() * 6.28;
       const sp = (o.sp || 4) * (0.35 + Math.random());
@@ -10351,7 +10434,7 @@ const FX = (() => {
   function shatter(r) {
     const cx0 = r.left + r.width / 2, cy0 = r.top + r.height * 0.5, rx = r.width * 0.58, ry = r.height * 0.52;
     add({ life: 220, f: (p, k) => { for (let i = 0; i < 48; i++) { const an = i / 48 * 6.283; sq(cx0 + Math.cos(an) * rx, cy0 + Math.sin(an) * ry, 6, '#ffffff', 1 - k); } } });
-    const n = lite() ? 12 : 24;
+    const n = (lite() || ecoOn()) ? 12 : 24;
     for (let i = 0; i < n; i++) {
       const an = i / n * 6.283, sx = cx0 + Math.cos(an) * rx, sy = cy0 + Math.sin(an) * ry, vx = Math.cos(an) * (1.5 + Math.random() * 2.5), vy = Math.sin(an) * 2 - 2 - Math.random() * 2;
       add({ life: 700 + Math.random() * 300, f: (p, k) => { const t = k * 40; sq(sx + vx * t, sy + vy * t + 0.09 * t * t, 8 - k * 4, i % 3 ? '#9fdcff' : '#ffffff', 1 - k); } });
@@ -10364,7 +10447,7 @@ const FX = (() => {
   function chev(x, y, s, col, a, up) { for (let i = -3; i <= 3; i++) { const dy = (up ? 1 : -1) * Math.abs(i) * s; sq(x + i * s, y + dy, s, col, a); sq(x + i * s, y + dy + (up ? s : -s), s * 0.6, '#ffffff', a * 0.7); } }
   // バフ：足元から色の輪が広がり、光の柱と上向きの矢印・粒が昇る
   function buffAura(r, col, delay) {
-    const x = r.left + r.width / 2, fy = r.top + r.height * 0.95, L = lite(), G2 = Math.max(4, Math.round(r.width / 34));
+    const x = r.left + r.width / 2, fy = r.top + r.height * 0.95, L = lite() || ecoOn(), G2 = Math.max(4, Math.round(r.width / 34));
     add({ life: 700, delay, f: (p, k) => { const rr = r.width * (0.2 + 0.4 * k); for (let i = 0; i < 28; i++) { const an = i / 28 * 6.283; sq(x + Math.cos(an) * rr, fy + Math.sin(an) * rr * 0.22, G2, i % 4 ? col : '#ffffff', 1 - k); } } });
     if (!L) add({ life: 650, delay, f: (p, k) => seg(x, fy, x, r.top + r.height * (0.5 - 0.5 * k), r.width * 0.42, col, 0.16 * (1 - k)) });
     (L ? [0] : [0, 160, 320]).forEach((d, j) => add({ life: 760, delay: delay + d, f: (p, k) => chev(x + (j - 1) * r.width * 0.22 * (L ? 0 : 1), r.top + r.height * (0.75 - 0.75 * k), G2, col, k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8, true) }));
@@ -10373,7 +10456,7 @@ const FX = (() => {
   // デバフ：対象の上から下向きの矢印が沈み、暗い粒が落ちる（バフと逆向き）
   function debuffAura(r, col, delay = 0) {
     const x = r.left + r.width / 2, G2 = Math.max(4, Math.round(r.width / 34));
-    (lite() ? [0] : [0, 180]).forEach(d => add({ life: 700, delay: delay + d, f: (p, k) => chev(x, r.top + r.height * (0.05 + 0.55 * k), G2, col, k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8, false) }));
+    ((lite() || ecoOn()) ? [0] : [0, 180]).forEach(d => add({ life: 700, delay: delay + d, f: (p, k) => chev(x, r.top + r.height * (0.05 + 0.55 * k), G2, col, k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8, false) }));
     sparks(x, r.top + r.height * 0.25, 8, [col, '#2a1030'], { sp: 1.2, g: 0.18, s: 6, life: 700, delay });
   }
   function heal(x, y) {
@@ -10396,7 +10479,7 @@ const FX = (() => {
   };
   function homerun(hb, tx, ty, sup) {
     const x0 = hb.right - 6, y0 = hb.top + hb.height * 0.42;
-    const W = window.innerWidth, F = sup ? HR_FX.sup : HR_FX.norm;
+    const W = effW(), F = sup ? HR_FX.sup : HR_FX.norm;
     // 打った瞬間の衝撃（放射状の線と輪）
     add({ life: 380, f: (p, k) => { const r = 14 + k * F.rr; for (let i = 0; i < F.rays; i++) { const a = i / F.rays * 6.283; seg(x0 + Math.cos(a) * r * 0.45, y0 + Math.sin(a) * r * 0.45, x0 + Math.cos(a) * r, y0 + Math.sin(a) * r, 6, i % 2 ? '#ffffff' : '#ffe060', 1 - k); } } });
     sparks(x0, y0, F.bat, ['#ffffff', '#ffe060'], { sp: 7, s: 8, life: 420 });
@@ -10456,7 +10539,7 @@ const FX = (() => {
     d.className = 'pop txt stx ' + cls; d.innerHTML = html; d.style.color = col; d.style.setProperty('--sc', col);
     d.style.top = y + 'px'; d.style.animationDelay = delay + 'ms'; d.style.left = x + 'px';
     layer.appendChild(d);
-    const w = d.offsetWidth * 1.25, W = window.innerWidth; d.style.left = (w > W - 8 ? W / 2 : Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x))) + 'px'; // v3.6 P5 検証時の修正：画面より広いときは中央に（右へ押し出さない） // 出始めは1.25倍に弾むので、その幅で寄せる
+    const w = d.offsetWidth * 1.25, W = effW(); d.style.left = (w > W - 8 ? W / 2 : Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x))) + 'px'; // v3.6 P5 検証時の修正：画面より広いときは中央に（右へ押し出さない） // 出始めは1.25倍に弾むので、その幅で寄せる
     const life = STX_MS + 100 + delay; busy(life); setTimeout(() => d.remove(), life); // fb5：表示寿命を申告（pop と同じ）
   }
   const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -10466,7 +10549,7 @@ const FX = (() => {
   const STI_RE = /^(スタン|脱力|行動不能|脆弱|燃焼|氷結|帯電|筋力)/;
   function bfIcon(b) { try { return b === 'str' ? stIc('str', 'gi-bf') : b === 'blk' ? blkIc('gi-bf') : b === 'draw' ? uiIc('deck', '🃏', 'gi-bf') : b === 'en' ? uiIc('energy', '⚡', 'gi-bf') : b === 'burn' || b === 'weak' || b === 'vuln' || b === 'frost' || b === 'shock' ? stIc(b, 'gi-bf') : ''; } catch (e) { return ''; } }
   // 付与系の文字の段を取り、画面上端に近ければ下へ。key＝対象
-  function stxY(key, r, sd) { const sl = stSlot(key, sd), base = r.top + r.height * 0.15, st = window.innerWidth <= 600 ? 44 : STX_STEP; let ty = base - sl * st; if (ty < 64) ty = base + sl * st; return ty; } // v3.6 P5 検証時の修正：スマホは2行（発動元＋効果）になるので段の間隔を 34→44px
+  function stxY(key, r, sd) { const sl = stSlot(key, sd), base = r.top + r.height * 0.15, st = effW() <= 600 ? 44 : STX_STEP; let ty = base - sl * st; if (ty < 64) ty = base + sl * st; return ty; } // v3.6 P5 検証時の修正：スマホは2行（発動元＋効果）になるので段の間隔を 34→44px
   // v3.6 P1（メモ11）：付与系の文字の段（対象ごと）。まだ表示中の段は使わず、空いている一番下の段を返す
   const STX_MS = 1800, STX_STEP = 34, stSlots = {}, INFO_MS = 2500; // fb10（項目19）：情報ポップの尺
   function stSlot(key, delay) {
@@ -10483,19 +10566,19 @@ const FX = (() => {
   // v3.3：花火
   function firework(x, y, cols, delay = 0) {
     pxStat.fw++;
-    add({ life: 420, delay, f: (p, k) => sq(x, window.innerHeight - (window.innerHeight - y) * k, 8, '#fff6c0', 1), end: () => { sparks(x, y, 46, cols, { sp: 7, g: 0.07, s: 10, life: 1300 }); ring(x, y, cols, 0, 120); } });
+    add({ life: 420, delay, f: (p, k) => sq(x, effH() - (effH() - y) * k, 8, '#fff6c0', 1), end: () => { sparks(x, y, 46, cols, { sp: 7, g: 0.07, s: 10, life: 1300 }); ring(x, y, cols, 0, 120); } });
   }
   // v3.3：紙吹雪（画面の上から降る）
   function confetti(n = 90, cols = ['#ff5a7a', '#ffd040', '#5affa0', '#5ac8ff', '#e08aff', '#ffffff']) {
-    const W = window.innerWidth;
+    const W = effW();
     for (let i = 0; i < n; i++) {
       const x = Math.random() * W, col = cols[i % cols.length], sw = Math.random() * 6.28, sp = 1.4 + Math.random() * 2;
-      add({ life: 3200 + Math.random() * 1200, delay: Math.random() * 1400, f: (p, k) => { sq(x + Math.sin(sw + k * 14) * 26, -20 + k * (window.innerHeight + 60) * sp / 2.4, 8, col, k > 0.85 ? (1 - k) / 0.15 : 1); } });
+      add({ life: 3200 + Math.random() * 1200, delay: Math.random() * 1400, f: (p, k) => { sq(x + Math.sin(sw + k * 14) * 26, -20 + k * (effH() + 60) * sp / 2.4, 8, col, k > 0.85 ? (1 - k) / 0.15 : 1); } });
     }
   }
   // v3.3：ラスボス撃破の演出。爆発が連鎖（約2.5秒）→ 白い閃光と衝撃波 → 花火と紙吹雪
   function finale(r, dark) {
-    const W = window.innerWidth, H = window.innerHeight, g0 = gen;
+    const W = effW(), H = effH(), g0 = gen;
     const setTimeout = (fn, d) => window.setTimeout(() => { if (g0 === gen) fn(); }, d); // QA-2：次の画面へ進んだら残りの演出は出さない
     const cx = r ? r.left + r.width / 2 : W * 0.7, cy = r ? r.top + r.height / 2 : H * 0.4, rw = r ? r.width : 300, rh = r ? r.height : 260;
     const cols = dark ? ['#c08aff', '#ffffff', '#7a2ad0', '#ff8ad8'] : ['#ff9a3a', '#ffe060', '#ffffff', '#ff4a1a'];
@@ -10534,7 +10617,7 @@ const FX = (() => {
   //   柱のように高く伸ばさない（炎の舌の高さは最大でも約60px）。軽量モードは炎の舌・火の粉を約半分に。戻り値 true＝粒を控えめにしてよい
   function groundBlaze(x, fy, w) {
     pxStat.blaze++;
-    const L = lite(), W = window.innerWidth, half = Math.min(W * 0.48, w * 0.95), nT = L ? 14 : 26, nE = L ? 18 : 44;
+    const L = lite() || ecoOn(), W = effW(), half = Math.min(W * 0.48, w * 0.95), nT = L ? 14 : 26, nE = L ? 18 : 44;
     // 地面の衝撃波（横長の楕円・2重）
     [0, 140].forEach((dl, j) => add({ life: 820, delay: dl, f: (p, k) => { const rx = 30 + k * half * (1.25 + j * 0.3), ry = rx * 0.16, a = (1 - k) * (j ? 0.7 : 1); for (let i = 0; i < 44; i++) { const t = i / 44 * 6.283; sq(x + Math.cos(t) * rx, fy + Math.sin(t) * ry, 12 * (1 - k) + 4, j ? '#ffffff' : (i % 2 ? '#ffe060' : '#ff9a3a'), a); } } }));
     // 地面を這って広がる炎の舌（中心から外へ順に立ち上がって、揺れながら消える）
@@ -10575,7 +10658,7 @@ const FX = (() => {
   function burst(x, y, cols = ['#ffe060', '#ffffff', '#e0a0ff'], n = 40) { if (!ok()) return; sparks(x, y, n, cols, { sp: 6, up: 1, s: 10, life: 900 }); ring(x, y, cols, 0, 220); }
   function craftIn() {
     if (!ok()) return;
-    const W = window.innerWidth, H = window.innerHeight;
+    const W = effW(), H = effH();
     flash('#c080ff');
     ring(W / 2, H * 0.35, ['#e0a0ff', '#ffffff', '#8a5ad0'], 0, 520);
     // v3.5 P2：画面中央に PixelFX の魔法陣（magic-circle-cast）。軽量モードは従来の小さな魔法陣5つ
@@ -10611,7 +10694,7 @@ const FX = (() => {
   function fusion(rr) {
     if (!ok()) return;
     const none = rr === ''; // fb7（項目5）：追加効果なしは引き算（花火・紙吹雪なし、火花も控えめ）。レア以上の花火・紙吹雪は fuseRare の確定拍で出す
-    const W = window.innerWidth, H = window.innerHeight, cx = W / 2, cy = H * 0.42, g0 = ++gen;
+    const W = effW(), H = effH(), cx = W / 2, cy = H * 0.42, g0 = ++gen;
     const RB = ['#ff4a6a', '#ffb02a', '#fff04a', '#4aff8a', '#4ad8ff', '#8a6aff', '#ff4ad8'];
     // 渦を巻いて集まる光
     for (let i = 0; i < 70; i++) { const a0 = Math.random() * 6.28, r0 = 220 + Math.random() * 260; add({ life: 1300, delay: i * 14, f: (p, k) => { const e = k * k, r = r0 * (1 - e), a = a0 + e * 7; sq(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.7, 10 - e * 4, RB[i % 7], Math.min(1, k * 3)); } }); }
@@ -10637,7 +10720,7 @@ const FX = (() => {
   // v3.5 P2：勝利画面・エンディング。左右から紙吹雪のクラッカー（confetti）＋花火（firework-burst）。軽量モードは従来の紙吹雪のみ（量は半分）
   function win(kind) {
     if (!ok()) return;
-    const W = window.innerWidth, H = window.innerHeight, g0 = gen;
+    const W = effW(), H = effH(), g0 = gen;
     const k = W < 560 ? 1 : 1.34, fy = H - 10;
     const c1 = px('ui/confetti', Math.min(W * 0.25, 220), fy, { k, feet: 1, opt: { seed: 11 } });
     px('ui/confetti', W - Math.min(W * 0.25, 220), fy, { k, feet: 1, delay: 300, opt: { seed: 17, flip: true } });
@@ -10649,17 +10732,17 @@ const FX = (() => {
   }
   // v3.5 fx（修正メモ13）：合成カードを出した瞬間。主人公の足もとから虹の光柱が立ち、プリズムの取得光と虹の輪・昇る虹の粒
   function superPlay(hb) {
-    const hx = hb.left + hb.width / 2, hy = hb.top + hb.height * 0.5, fy = hb.top + hb.height * 0.95, H = window.innerHeight, L = lite();
+    const hx = hb.left + hb.width / 2, hy = hb.top + hb.height * 0.5, fy = hb.top + hb.height * 0.95, H = effH(), L = lite();
     flash('rgba(255,170,255,.55)');
     if (!L) add({ life: 760, f: (p, k) => { const a = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85, w = hb.width * (0.55 + 0.25 * Math.sin(k * 9)); const top = Math.max(G * 3, hb.top - hb.height * 0.35), span = Math.max(1, fy - top); let j = 0; for (let yy = fy; yy > top; yy -= G * 3, j++) { const u = (fy - yy) / span; sq(hx + Math.sin(yy * 0.04 + k * 14) * 8, yy, w * (0.35 + 0.65 * Math.min(1, (fy - yy) / 120)), RBW[(j + Math.floor(k * 20)) % 7], a * 0.24 * (u > 0.7 ? (1 - u) / 0.3 : 1)); } } });
     px('pickups/collect-burst', hx, hy, { k: 1.34, opt: { palette: PXPAL.prism, seed: 13 } });
     if (!L) { ring(hx, fy - 10, RBW, 0, 240); ring(hx, fy - 10, ['#ffffff'], 140, 320); }
     sparks(hx, fy, 30, RBW.concat(['#ffffff']), { ang: -Math.PI / 2, spread: 1.6, sp: 6, up: 2, s: 10, life: 900 });
-    pop(Math.min(window.innerWidth - 110, Math.max(110, hx)), Math.max(80, hb.top - 10), '✦合成！', '#ffd8ff', 'txt sup', 0);
+    pop(Math.min(effW() - 110, Math.max(110, hx)), Math.max(80, hb.top - 10), '✦合成！', '#ffd8ff', 'txt sup', 0);
   }
   // 合成カードの攻撃が当たった瞬間。1発目＝拡大した会心（crit-hit）＋魔力の炸裂（mana-burst）＋虹の花火、2発目以降＝会心のみ
   function superHit(x, y, delay, first, hero) {
-    const L = lite(), W = window.innerWidth;
+    const L = lite(), W = effW();
     px('impacts/crit-hit', x, y, { k: first ? (W < 560 ? 2 : 1.67) : 1.34, delay: delay + 40, opt: { seed: 6 + (delay % 5), flip: hero, palette: PXPAL.prism } });
     if (first) {
       if (!L) { px('arcane/mana-burst', x, y, { k: 1, delay: delay + 60, opt: { palette: PXPAL.prism, seed: 9 } }); ring(x, y, RBW, delay, 300); }
@@ -10717,14 +10800,14 @@ const FX = (() => {
         busy(swD + seMs('homerun', 1800)); // fb4：打球音（金属バット＋歓声）。fb5：実尺（AUD.se.homerun.dur）
         busy(swD + 260 + 1250 + (lite() ? 1100 : 2700)); // fb4：打球(260)→軌跡(1250)→終端の花火を先に申告（花火は軌跡の end で初めて add() される）。fb5：花火は life 2700 で実終了／省電力は花火なし＝火花（最大 900×1.2）
         const tr = (ev.who >= 0 ? box(ev.who) : null) || ev.r || null; // 発動時点の対象（要素が消えていたら、打った時点の位置）
-        const go = () => { homerun(hb, tr.left + tr.width / 2, tr.top + tr.height * 0.45, !!ev.sup); pop(Math.min(window.innerWidth - 120, Math.max(120, (hb.right + tr.left) / 2)), Math.max(90, tr.top - 20), 'カキーン！', '#fff6a0', 'kakin impact-txt', 60); }; // v3.6 P2（メモ12）：インパクト文字
+        const go = () => { homerun(hb, tr.left + tr.width / 2, tr.top + tr.height * 0.45, !!ev.sup); pop(Math.min(effW() - 120, Math.max(120, (hb.right + tr.left) / 2)), Math.max(90, tr.top - 20), 'カキーン！', '#fff6a0', 'kakin impact-txt', 60); }; // v3.6 P2（メモ12）：インパクト文字（スマホ版：横幅は effW()）
         if (hb && tr) { if (swD) pend(go, swD); else go(); } // fb3 P2：打球はコマ4のヒットから。fb5：待機中は fxPending
         return;
       }
       // v3.2：大きな文字のポップ（ボス復活・ダークレンのホームランなど）
       if (ev.k === 'bigtxt') {
-        const r = box(ev.who), W = window.innerWidth;
-        const x = r ? r.left + r.width / 2 : W / 2, y = r ? Math.max(90, r.top - 10) : window.innerHeight * 0.3;
+        const r = box(ev.who), W = effW();
+        const x = r ? r.left + r.width / 2 : W / 2, y = r ? Math.max(90, r.top - 10) : effH() * 0.3;
         const pw = ev.cls === 'clean' ? Math.min(W / 2, 280) : 120;
         // v3.6 P2（メモ12）：大きな文字はすべてインパクト文字。浄化＝水色、ダークレンのホームラン＝紫、ボスの復活・覚醒＝紅
         const itc = ev.cls === 'clean' ? 'clean impact-txt it-holy' : (ev.cls || 'kakin') + ' impact-txt' + (ev.pow ? ' it-dark' : ev.rv ? ' it-evil' : '');
@@ -10929,14 +11012,14 @@ function sprImg(id, scale, extra = '') {
 // 再描画してもアニメーションが途切れないよう、経過時間を負の delay で渡す
 function animAttr(cls, t0, dur) { const el = Date.now() - t0; return el >= 0 && el < dur ? { cls, style: `animation-delay:-${el}ms` } : el < 0 && el > -2000 ? { cls, style: `animation-delay:${-el}ms;animation-fill-mode:forwards` } : null; } // fb3 P2：開始が未来（ヒット待ち）＝始まるまで元の見た目のまま
 // 画面の高さが低いときはスプライトを1段階小さい整数倍率で表示（ドットの大きさを均一に保つ）
-function compact() { return !IS_TEST && typeof window !== 'undefined' && window.innerHeight < 860; }
+function compact() { return !IS_TEST && typeof window !== 'undefined' && effH() < 860; }
 // スマホ縦画面（幅600px未満）
-function narrow() { return !IS_TEST && typeof window !== 'undefined' && window.innerWidth < 600; }
+function narrow() { return !IS_TEST && typeof window !== 'undefined' && effW() < 600; }
 function idleStyle(period = 2400) { return `animation-delay:-${Date.now() % period}ms`; }
 const ZONE_N = { 1: '塔の入口・石造りの通路', 2: '中庭・図書館', 3: '玉座への回廊・炎の間', 4: '魔王の間' };
 const GAME_TITLE = 'STRAY SLUGGER';
 // fb8（項目12）：ビルド番号（タイトル右下・現在地モーダルに表示）。公開のたびに更新する（スマホ版の再同期時に監督が番号を合わせる）
-const BUILD_NO = '2026-12-04.24';
+const BUILD_NO = '2026-12-04.25';
 // 起動時に前回のビルド番号（localStorage ss_last_build）と比べ、変わった初回の起動だけタイトルに「新版に更新されました」を出す
 //   （キーが無い＝この機能より前の版から来た場合も「変わった」扱い。キャッシュで古い版を見ていないかの確認用）
 const BUILD_NEW = (() => { try { if (typeof localStorage === 'undefined') return null; const prev = localStorage.getItem('ss_last_build'); if (prev === BUILD_NO) return null; localStorage.setItem('ss_last_build', BUILD_NO); return prev || '-'; } catch (e) { return null; } })();
@@ -11342,6 +11425,8 @@ function render() {
   // v3.5 P2：勝利画面・エンディングに入ったときだけ、紙吹雪と花火（PixelFX）
   if (!IS_TEST && (scr === 'victory' || scr === 'ending') && TIP.lastScr !== scr) { const k0 = scr; setTimeout(() => { try { if (S && S.screen === k0) FX.win(k0); } catch (e) { /* noop */ } }, 250); }
   TIP.lastScr = scr;
+  // 属性ハンドラが用意されていない環境向けの救済（通常環境では何もしない）
+  try { rescueClicks(document.body); } catch (e) { /* noop */ }
 }
 
 function heroStage(scale, mode = 'idle', style = '', t0 = 0) {
@@ -11495,7 +11580,7 @@ function rHowto() {
 }
 function rMap() {
   const NF = BAL.floors, nar = narrow();
-  const vw0 = window.innerWidth;
+  const vw0 = effW();
   const W = nar ? Math.max(300, Math.min(700, vw0 - 22)) : vw0 <= 900 ? Math.min(900, vw0 - 50) : Math.max(560, Math.min(900, Math.min(1400, vw0) - 400));
   const GUT = nar ? 50 : 88, FH = 88, H = FH * NF + 90, NR = nar ? 25 : 30;
   const span = W - GUT - NR * 2 - (nar ? 8 : 40);
@@ -11850,7 +11935,7 @@ function rCombat() {
   // 手札が多いときは、画面幅に収まるように重ねる（スマホは重ねずに横スクロール）
   const many = C.hand.length;
   let ov = -6, cw = 176;
-  if (!nar && many > 1) { const vw = IS_TEST ? 1400 : Math.min(1400, window.innerWidth); cw = vw <= 900 ? 156 : 176; const avail = vw - 36 - (vw <= 900 ? 250 : 320) - 28 - 32; ov = Math.min(-6, -Math.ceil((many * cw - avail) / (many - 1))); }
+  if (!nar && many > 1) { const vw = IS_TEST ? 1400 : Math.min(1400, effW()); cw = vw <= 900 ? 156 : 176; const avail = vw - 36 - (vw <= 900 ? 250 : 320) - 28 - 32; ov = Math.min(-6, -Math.ceil((many * cw - avail) / (many - 1))); }
   // QA-1：重なりがカード幅の35%を超えたら「密」表示（縦書きの名前タブ・説明を左寄せ・重なった部分を少し暗く）
   const dense = !nar && -ov > cw * 0.35;
   const locked = C.over || C.stunned; // v3.4（29）：勝利の余韻中・スタン中は手札を触れない
@@ -12504,7 +12589,7 @@ const TIP = {
       if (this.key !== txt) this.el.innerHTML = tipFmt(txt);
       this.el.className = target.hasAttribute('data-ctip') && !target.hasAttribute('data-tip') ? 'show ctip' : 'show'; this.key = txt; this.tgt = target;
       const r = target.getBoundingClientRect(), tw = this.el.offsetWidth, th = this.el.offsetHeight;
-      const vw = window.innerWidth, vh = window.innerHeight;
+      const vw = effW(), vh = effH();
       const up = r.top + r.height / 2 > vh * 0.45;
       let y;
       if (up) y = r.top - th - 10 >= 6 ? r.top - th - 10 : r.bottom + 10;
@@ -12721,6 +12806,79 @@ function evResult(r) {
   svCk(); // セーブ：イベント結果の確定後
 }
 
+/* ===================== グローバル公開（PC配信ビルド対策） =====================
+   PC向け配信ビルドではスクリプト全体が即時関数（IIFE）で包まれるため、トップレベルの
+   const A / AU / LITE がグローバルスコープに載らず、HTML属性の onclick="A.…()" から
+   参照できずに全ボタンが無反応になっていた（描画は関数内から render() を呼ぶので表示だけは出る）。
+   スマホ向けの通常ビルドでは const がそのまま見えるため問題が出なかった。
+   window に明示的に公開すれば、どちらの形式でも属性ハンドラから届く。 */
+try { window.A = A; window.AU = AU; window.LITE = LITE; } catch (e) { /* noop */ }
+
+/* ===================== クリック救済（属性ハンドラが無効になる環境向け） =====================
+   Firefox＋PC配信で「表示はされるのに何をクリックしても反応しない」報告への対策。
+   配信経路によっては onclick="A.…()" の属性イベントハンドラが関数として用意されず
+   （el.onclick が null のまま）、ボタンが一切反応しなくなることがある。
+   そこで描画のたびに、属性ハンドラが用意されていない要素だけを拾い、同じ呼び出しを
+   通常の addEventListener で付け直す。解釈は A / AU / LITE のリテラル引数呼び出しと
+   先頭の event.stopPropagation(); だけに限定し、eval や Function は使わない。
+   正常な環境では el.onclick が関数になっているため何もせず、既存の挙動は変わらない。 */
+function parseAttrCall(src) {
+  if (typeof src !== 'string') return null;
+  let s = src.trim(), stop = false;
+  const sm = /^event\.stopPropagation\(\)\s*;?\s*/.exec(s); // fb10（項目17）：セミコロン任意（onclick=\"event.stopPropagation()\" の6か所が救済漏れ→パネル内クリックで閉じていた）
+  if (sm) { stop = true; s = s.slice(sm[0].length).trim(); }
+  if (!s) return stop ? { stop: true, obj: null, name: null, args: [] } : null;
+  const m = /^(A|AU|LITE)\.([A-Za-z_$][A-Za-z0-9_$]*)\((.*)\)\s*;?$/.exec(s);
+  if (!m) return null;
+  const obj = m[1] === 'A' ? A : m[1] === 'AU' ? AU : LITE;
+  const name = m[2];
+  if (!obj || typeof obj[name] !== 'function') return null;
+  const argSrc = m[3].trim();
+  const args = [];
+  if (argSrc) {
+    const parts = [];
+    let cur = '', inStr = false, esc = false;
+    for (let i = 0; i < argSrc.length; i++) {
+      const ch = argSrc[i];
+      if (inStr) { cur += ch; if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === "'") inStr = false; }
+      else if (ch === "'") { inStr = true; cur += ch; }
+      else if (ch === ',') { parts.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    if (inStr) return null;
+    parts.push(cur);
+    for (const p0 of parts) {
+      const p = p0.trim();
+      if (/^-?\d+(\.\d+)?$/.test(p)) args.push(Number(p));
+      else if (p === 'true') args.push(true);
+      else if (p === 'false') args.push(false);
+      else if (p === 'null') args.push(null);
+      else {
+        const q = /^'((?:[^'\\]|\\.)*)'$/.exec(p);
+        if (!q) return null;
+        args.push(q[1].replace(/\\(.)/g, '$1'));
+      }
+    }
+  }
+  return { stop, obj, name, args };
+}
+function rescueClicks(root) {
+  if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll('[onclick]').forEach(el => {
+    try {
+      if (el.__clickRescued) return;
+      if (typeof el.onclick === 'function') return; // 属性ハンドラが生きている環境では触らない
+      const call = parseAttrCall(el.getAttribute('onclick'));
+      if (!call) return;
+      el.__clickRescued = true;
+      el.addEventListener('click', ev => {
+        if (call.stop) { try { ev.stopPropagation(); } catch (e) { /* noop */ } }
+        if (call.obj && call.name) { try { call.obj[call.name].apply(el, call.args); } catch (e) { /* noop */ } }
+      });
+    } catch (e) { /* noop */ }
+  });
+}
+
 /* ===================== キー操作・タップ・サウンド ===================== */
 if (typeof document !== 'undefined' && document.addEventListener) {
   const hoverable = () => { try { return window.matchMedia('(hover: hover)').matches; } catch (e) { return true; } };
@@ -12821,8 +12979,26 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     if (ev.key === 'e' || ev.key === 'E') A.endTurn(1);
     else if (/^[0-9]$/.test(ev.key)) { const i = ev.key === '0' ? 9 : Number(ev.key) - 1; if (C.hand[i]) A.play(i); }
   });
-  try { window.addEventListener('resize', () => { if (S && ['map', 'combat'].includes(S.screen)) render(); }); } catch (e) { /* noop */ }
   try { document.addEventListener('fullscreenchange', fsUi); } catch (e) { /* noop */ } // fb8（項目1）：Esc で抜けたときもボタンの表示を戻す
+  // スマホではページのスクロール（ツールバーの伸縮）でも resize が連発する。実寸が変わったときだけ、
+  // 少し待ってから1回だけ再描画し、手札などのスクロール位置も保つ（再描画のたびに手札のスクロールが
+  // 戻り、右端のカードのイラストが描き直しの狭間で見えなくなるのを防ぐ。負荷の暴走による画面リセット対策も兼ねる）
+  try {
+    let rzW = effW(), rzH = effH(), rzT = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(rzT);
+      rzT = setTimeout(() => {
+        const w = effW(), h = effH();
+        if (Math.abs(w - rzW) < 3 && Math.abs(h - rzH) < 3) return;
+        rzW = w; rzH = h;
+        if (!(S && ['map', 'combat'].includes(S.screen))) return;
+        let hs = 0, ys = 0;
+        try { const hd = document.querySelector('.hand'); if (hd) hs = hd.scrollLeft; ys = window.scrollY || 0; } catch (e) { /* noop */ }
+        render();
+        try { const hd2 = document.querySelector('.hand'); if (hd2 && hs) hd2.scrollLeft = hs; if (ys) window.scrollTo(0, ys); } catch (e) { /* noop */ }
+      }, 200);
+    });
+  } catch (e) { /* noop */ }
   /* fb10（項目17）：モーダル・カード詳細の「背景を押したら閉じる」は data-bgc を持つ要素そのもの… */
   document.addEventListener('click', ev => {
     try {
