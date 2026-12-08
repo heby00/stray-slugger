@@ -129,6 +129,11 @@ body.hashud #snd{display:none}
 @keyframes winhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
 .m-down .rig-bob{animation:none;transform:rotate(-10deg) translateY(24px)}
 .m-down .rig-bat{transform:rotate(160deg)}
+/* fb18（項目2）：敗北の余韻。被弾（〜600ms）のあと画面が暗く・灰色に沈む（1550ms で敗北画面へ） */
+.loseveil{position:fixed;inset:0;z-index:60;pointer-events:none;background:#000;opacity:0;animation:loseveil 1550ms linear forwards}
+@keyframes loseveil{0%,38%{opacity:0}100%{opacity:.62}}
+.field.lost #hero-spr,.field.lost .enemies{filter:grayscale(.7) brightness(.85)}
+@media (prefers-reduced-motion:reduce){.loseveil{animation-duration:1ms;opacity:.62}}
 /* HUD */
 .hud{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px 18px;background:rgba(14,12,20,.92);
   border:2px solid var(--line);border-radius:14px;margin-bottom:14px}
@@ -2037,7 +2042,7 @@ W=function(){clearTimeout(tm);tm=0;lt=R.t=N();R.mem=(performance.memory||{}).use
 T=function(t){return t?new Date(t).toTimeString().slice(0,8):'-'},
 WHY={fg:'前面で停止または再読み込み（推定）',bg:'裏に回っている間にOSが破棄（推定）',ph:'ページ遷移・再読み込み（pagehide 記録あり）'},
 F=function(p){return'scr='+p.scr+'\nwhy='+p.why+' '+WHY[p.why]+'\nnav='+p.nav+'→'+p.next+'\nmem='+(p.mem?(p.mem>>20)+'MB':'?')+'\nops='+(p.ops||[]).map(function(o){return T(o.t)+' '+o.g+':'+o.x}).join(' / ')+
-'\nerr='+(p.err||[]).map(function(o){return T(o.t)+' '+o.m+' @'+o.l+' '+(o.s||'')}).join(' / ')+'\nvis='+p.vis+' hid='+T(p.hid)+' shw='+T(p.shw)+' ph='+T(p.ph)+'\ng='+J.stringify(p.g||null)+'\nlast='+new Date(p.t).toISOString()},
+'\nerr='+(p.err||[]).map(function(o){return T(o.t)+' '+o.m+' @'+o.l+' '+(o.s||'')}).join(' / ')+'\nvis='+p.vis+' hid='+T(p.hid)+' shw='+T(p.shw)+' ph='+T(p.ph)+'\ndg='+(p.dg||[]).map(function(o){return T(o.t)+' '+o.k+':'+o.v}).join(' / ')+'\ng='+J.stringify(p.g||null)+'\nlast='+new Date(p.t).toISOString()},
 B=function(){var b=d.createElement('div'),p=CR[0];b.id='ssq-ban';b.style.cssText='position:fixed;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483647;background:#222;color:#fff;font:16px/1.4 sans-serif;padding:8px;border:2px solid #f80;border-radius:8px';
 b.innerHTML='<b></b><button type=button style="float:right;font-size:16px;min-height:40px;margin-left:6px">×</button><button type=button style="float:right;font-size:16px;min-height:40px">コピー</button><textarea readonly rows=5 style="width:100%;font-size:12px"></textarea>';
 b.firstChild.textContent='前回のセッションは '+p.scr+' で終了しました（タイトルに戻っていません）：'+WHY[p.why];
@@ -2047,7 +2052,7 @@ b.children[2].onclick=function(){var t=b.lastChild;try{navigator.clipboard.write
 d.body.appendChild(b)};
 P=G(K);CR=G(KC);CR=CR&&CR.length?CR:[];R.boot=(G(KB)|0)+1;H(KB,R.boot);
 if(P&&P.scr&&P.scr!='title'&&!P.clean){P.why=P.alive?(P.vis=='hidden'?'bg':'fg'):'ph';P.next=R.nav;CR.unshift(P);CR=CR.slice(0,3);H(KC,CR)}W();
-w.SSQ={boot:R.boot,rs:function(){return R.rs},clean:function(r,f){R.clean=1;R.reason=r;R.rs={t:N(),from:f||R.scr};W()}};
+w.SSQ={boot:R.boot,rs:function(){return R.rs},clean:function(r,f){R.clean=1;R.reason=r;R.rs={t:N(),from:f||R.scr};W()},dg:function(k,v){try{(R.dg=R.dg||[]).push({k:k,v:String(v==null?'':v).slice(0,40),t:N()});R.dg.length>16&&R.dg.shift();W()}catch(e){}}};
 if(CR.length)d.body?B():d.addEventListener('DOMContentLoaded',B);
 d.addEventListener('pointerdown',function(e){try{var t=e.target,g=N()-lt;R.ops.push({g:t.tagName,x:(t.textContent||'').slice(0,80).replace(/\s+/g,' ').trim().slice(0,12),t:N()});R.ops.length>10&&R.ops.shift();g<500?tm||(tm=setTimeout(W,500-g)):W()}catch(e){}},{capture:true,passive:true});
 w.addEventListener('error',function(e){try{if(e.target&&e.target!==w)return;R.err.push({m:String(e.message).slice(0,100),l:e.lineno,s:String(e.error&&e.error.stack||'').split('\n')[1]||'',t:N()});R.err.length>3&&R.err.shift();W()}catch(x){}},true);
@@ -3822,7 +3827,7 @@ const CARDS = {
   bunt:       { n: 'バント', c: 0, t: 'skl', el: 'sword', r: -1, bat: 1, guard: 1, d: u => `カードを<b>${u ? 2 : 1}</b>枚引く。ブロック<b>${V(u,3,4)}</b>。`, p: u => { gainBlock(V(u,3,4)); draw(u ? 2 : 1); } },
 
   // ---- コモン ----
-  fullswing:  { n: 'フルスイング', c: 2, t: 'atk', el: 'sword', r: 0, tg: 1, bat: 1, d: u => `<b>${V(u,15,20)}</b>ダメージ。`, p: u => hit(V(u,15,20)) },
+  fullswing:  { n: 'フルスイング', c: 2, t: 'atk', el: 'sword', r: 0, tg: 1, bat: 1, fx: 'homerun', d: u => `<b>${V(u,15,20)}</b>ダメージ。`, p: u => hit(V(u,15,20)) }, // fb18（項目6）：演出をホームランと同じに（fx:'homerun'。合成は a.fx||b.fx でホームラン同様に継承）
   makyu:      { n: '魔球', c: 1, t: 'atk', el: 'arcane', r: 0, tg: 1, bat: 1, d: u => `<b>${V(u,5,7)}</b>ダメージ。脆弱<b>${V(u,1,2)}</b>・脱力<b>${V(u,1,2)}</b>。`, p: u => { const e = hit(V(u,5,7)); applyE(e, 'vuln', V(u,1,2)); applyE(e, 'weak', V(u,1,2)); } }, // v4.0：脆弱 固定2 → 1/2
   henka:      { n: '変化球', c: 1, t: 'skl', el: 'sword', r: 0, bat: 1, guard: 1, d: u => `ブロック<b>${V(u,5,8)}</b>。カードを<b>1</b>枚引く。`, p: u => { gainBlock(V(u,5,8)); draw(1); } },
   straight:   { n: 'ストレート', c: 1, t: 'atk', el: 'sword', r: 0, tg: 1, bat: 1, d: u => `<b>${V(u,4,6)}</b>ダメージを<b>2</b>回。`, p: u => hit(V(u,4,6), 2) },
@@ -3938,15 +3943,15 @@ const CARD_S = {
   dragonslayer:u => `<b>${V(u,18,24)}</b>ダメージ。強敵に${foeK(u)}倍`,
   hyosatsu:    u => `<b>${V(u,8,11)}</b>ダメージ。対象の氷結を全消費し、1につき+<b>${V(u,3,4)}</b>ダメ・ブロック+<b>${V(u,3,4)}</b>`,
   guardshift:  u => `ブロックを得るたび、さらにブロック<b>+${V(u,2,3)}</b>`,
-  fudo:        u => `ターン終了時、ブロックを最大<b>${V(u,10,16)}</b>まで残す`,
+  fudo:        u => `ブロック<b>4</b>。残りブロックを最大<b>${V(u,10,16)}</b>まで持ち越す`, // fb18：ブロック4の記載漏れ（fb12 で d／p だけ変えていた）
   sign:        u => `カードを<b>${V(u,3,4)}</b>枚引き、2枚選んで捨てる。ブロック<b>${V(u,4,6)}</b>`,
-  kakushidama: u => `<b>${V(u,9,12)}</b>ダメージ。捨てられたらランダムに<b>${V(u,9,12)}</b>ダメージ＋1枚引く`,
+  kakushidama: u => `<b>${V(u,9,12)}</b>ダメージ。効果で捨てられたらランダムに<b>${V(u,9,12)}</b>ダメージ＋1枚引く`, // fb18：「効果で」（ターン終了の手札流しでは発動しない）
   sankano:     u => `<b>${V(u,12,16)}</b>ダメージ＋対象の状態異常の種類×<b>${V(u,6,9)}</b>`,
   safety:      u => `<b>2</b>ダメージ×<b>${V(u,2,3)}</b>回。ヒットごとにブロック<b>2</b>`,
   doubleplay:  u => `ブロック<b>${V(u,4,7)}</b>＋このターンのHIT数。HIT<b>5</b>以上で敵全体に脱力<b>${V(u,1,2)}</b>`,
   winningrun:  u => `このターンのHIT数だけ<b>${V(u,2,3)}</b>ダメージ`,
   guren:       u => `<b>2</b>ダメージ×<b>${V(u,2,3)}</b>回。ヒットごとに燃焼<b>2</b>`,
-  lucky7:      u => `HITが<b>7</b>に届いたターン：エナジー+${V(u,1,2)}・カードを${V(u,1,2)}枚引く`,
+  lucky7:      u => `HITが<b>7</b>に届いたターン：エナジー<b>+${V(u,1,2)}</b>・カードを<b>${V(u,1,2)}</b>枚引く`, // fb18：数値を <b> で揃えた
   deadball:    u => `<b>${V(u,3,6)}</b>ダメージ。スタン<b>1</b>を付与`,
   batthrow:    u => `<b>${V(u,13,17)}</b>ダメージ。手札を1枚選んで捨てる`,
   yodo:        u => `効果で捨てるたび、ブロック<b>${V(u,3,4)}</b>＋ランダムに<b>${V(u,3,4)}</b>の固定ダメ`,
@@ -3954,7 +3959,7 @@ const CARD_S = {
   endrun:      u => `<b>${V(u,8,11)}</b>ダメージ×（1＋このターン捨てた枚数）回`,
   tsunagi:     u => `<b>${V(u,3,4)}</b>ダメージ×<b>2</b>回。その後HIT<b>${u ? 3 : 4}</b>以上なら1枚引く`,
   nagashi:     u => `ブロック<b>${V(u,5,7)}</b>。次のターン開始時、ランダムに<b>2</b>ダメージ×<b>${V(u,2,3)}</b>回`,
-  daisou:      u => `ブロック<b>${V(u,6,9)}</b>。効果で捨てられたらエナジー+1・1枚引く（1ターン1回）`,
+  daisou:      u => `ブロック<b>${V(u,6,9)}</b>。効果で捨てられたらエナジー+1・1枚引く（代走1ターン1回）`, // fb18：C.dsT は戦闘で1つ（全ての代走で共有）。「全ての代走で」「全代走で」「代走は」は 390px ではみ出すため実測で最短形
   diving:      u => `このターン捨てた枚数×<b>${V(u,3,4)}</b>のブロック。捨て札から1枚を手札へ`,
   furinige:    u => `<b>${V(u,4,5)}</b>ダメージ×<b>2</b>回。効果で捨てられたらHIT+3・1枚引く`,
   meet:        u => `多段攻撃のダメージ<b>+${V(u,1,2)}</b>（1ヒットごと）`,
@@ -4007,7 +4012,7 @@ const FORM = {
   icebolt:     u => ({ dmg: V(u,3,6), deb: 'frost', debN: lvNum(u) >= 2 ? 2 : 1 }),
   thunderbolt: u => ({ dmg: V(u,3,6), deb: 'shock', debN: lvNum(u) >= 2 ? 2 : 1 }), // fb15：帯電2→1（素材Lv2以降は2）
   spellblade:  u => ({ dmg: V(u,3,6), debs: ['burn', 'frost', 'shock'] }),
-  flameblade:  u => { const b = V(u,6,8), x = V(u,3,4); return { dmg: e => b + (e.st.burn > 0 ? x : 0), dd: `対象に<b>+${third(b)}</b>ダメージ（燃焼中なら<b>+${third(b + x)}</b>）（固定）` }; },
+  flameblade:  u => { const b = V(u,6,8), x = V(u,3,4); return { dmg: e => b + (e.st.burn > 0 ? x : 0), dd: `対象に<b>+${third(b)}</b>ダメージ（燃焼中なら<b>+${third(b + x)}</b>）（固定）`, ds: `+<b>${third(b)}</b>ダメージ（燃焼中<b>+${third(b + x)}</b>）` }; }, // fb18：ds
   cleave:      u => ({ dmg: V(u,0,3), splash: 1 }), // fb12：+1＋使ったアタックを全体化（スプラッシュ）
   counter:     u => { const x = V(u,0,2), k = FRC[0] === 2 ? [1, 1] : FRC[1] === 2 ? [3, 4] : [1, 2], fr = k[0] === k[1] ? '' : k[1] === 2 ? '半分の' : `${k[1]}分の${k[0]}の`; return { dfix: () => Math.ceil((C.p.block + x) * k[0] / k[1]), dd: `対象に（ブロック値${x ? '+' + x : ''}）の${fr}ダメージ（固定）`, ds: `ブロック値${x ? '+' + x : ''}の${fr}ダメージ` }; }, // fb12：割合は 1/2（R7 で 3/4・U6 で全部）
   frostwall:   u => ({ blk: V(u,3,6), eAll: { frost: lvNum(u) >= 2 ? 6 : 3 } }), // fb12：+2・素材Lv2以降は氷結2
@@ -4022,14 +4027,14 @@ const FORM = {
   inferno:     u => ({ dmg: V(u,4,6), deb: 'burn', all: 1, debN: lvNum(u) >= 2 ? 2 : 1 }), // fb12：全体化
   blizzard:    u => ({ dmg: V(u,6,8), deb: 'frost', all: 1, debN: lvNum(u) >= 2 ? 2 : 1 }),
   chain:       u => ({ dmg: V(u,5,7), deb: 'shock', all: 1, debN: lvNum(u) >= 2 ? 2 : 1 }),
-  explode:     u => { const x = V(u,2,3); return { pre: { burn: 1 }, dmg: e => e.st.burn * x, dd: `対象に（対象の燃焼×${x}）の${frTxt()}のダメージ（固定）` }; }, // fb8（項目7）：先に燃焼1を付与してから燃焼参照（0ダメを避ける）
+  explode:     u => { const x = V(u,2,3); return { pre: { burn: 1 }, dmg: e => e.st.burn * x, dd: `対象に（対象の燃焼×${x}）の${frTxt()}のダメージ（固定）`, ds: `燃焼×<b>${x}</b>の${FRC[0]}/${FRC[1]}ダメージ` }; }, // fb18：ds（面「燃焼1→燃焼×3の1/3ダメージ」） // fb8（項目7）：先に燃焼1を付与してから燃焼参照（0ダメを避ける）
   freezeseal:  u => ({ eTg: { weak: V(u,2,3), frost: V(u,3,4) } }),
   intimidate:  u => ({ eAll: { weak: V(u,2,3) } }),
   manaspring:  u => ({ en: V(u,1,2), draw: 1 }),
   grandslam:   u => ({ dmg: V(u,20,25), splash: 1 }),
   heavyblow:   u => { const b = V(u,14,18); return { dfix: () => third(b) + Math.max(0, C.p.st.str), dd: `対象に（<b>${third(b)}</b>＋筋力）のダメージ（固定）` }; }, // fb8（項目7）：筋力を参照する固定ダメ（基礎の発動量分＋筋力1倍）
   judgment:    u => ({ dmg: V(u,0,3), dbl: 'shock', post: { shock: 1 } }), // fb15：固定+1（Lv2で2・Lv3で3）→ 対象の帯電2倍（試験的に残す・Lv2〜3 も2倍）→ 帯電1（全Lv）
-  dragonslayer:u => { const b = V(u,18,24), k = foeK(u); return { dmg: e => (strongFoe(e) ? Math.floor(b * k) : b), dd: `対象に<b>+${third(b)}</b>ダメージ（エリート・中ボス・ボスなら<b>+${third(Math.floor(b * k))}</b>）（固定）` }; },
+  dragonslayer:u => { const b = V(u,18,24), k = foeK(u); return { dmg: e => (strongFoe(e) ? Math.floor(b * k) : b), dd: `対象に<b>+${third(b)}</b>ダメージ（エリート・中ボス・ボスなら<b>+${third(Math.floor(b * k))}</b>）（固定）`, ds: `+<b>${third(b)}</b>ダメージ（強敵<b>+${third(Math.floor(b * k))}</b>）` }; }, // fb18：ds
   // fb10（項目14）：三冠王の一撃＝炎のバット型（対象の状態で決まる固定ダメージ）
   sankano:     u => { const b = V(u,12,16), x = V(u,6,9), k = n => third(b + n * x); return { dmg: e => b + Math.min(3, debuffKinds(e)) * x, dd: `対象に<b>+${k(0)}</b>ダメージ（状態異常が1種類で<b>+${k(1)}</b>・2種類で<b>+${k(2)}</b>・3種類以上で<b>+${k(3)}</b>）（固定）`, ds: `+<b>${k(0)}</b>〜<b>${k(3)}</b>ダメージ` }; },
   // v4.0 第2弾（刻印対象外の6枚は置かない＝上のコメント参照）
@@ -4864,7 +4869,7 @@ function fireOne(f, kind, e, noUse) {
     if ((e || F.rand || F.all) && (F.dmg !== undefined || F.dfix)) {
       const T = F.all ? alive() : null, n = F.n || 1; let tot = 0, hits = 0, per = 0;
       for (let i = 0; i < (T ? T.length : n); i++) {
-        const t = T ? T[i] : F.rand ? (alive().length ? pick(alive()) : null) : (live(e) ? e : null); if (!t) break; if (!live(t)) continue;
+        const t = T ? T[i] : F.rand ? (alive().some(x => !x.revGuard) ? pick(alive().filter(x => !x.revGuard)) : null) : (live(e) ? e : null); if (!t) break; if (!live(t) || t.revGuard) continue; // fb18（項目7）
         const d0 = F.dfix ? Math.max(0, F.dfix(t)) : n > 1 ? thirdR(F.dmg) : third(Math.max(0, typeof F.dmg === 'function' ? F.dmg(t) : F.dmg)), d = d0 > 0 ? d0 + sl : d0; // fb14：1回分ごとに紋章
         if (F.hitc) formHit(t, d); else if (d > 0) dmgEnemy(t, d, false);
         tot += d; per = d; hits++;
@@ -4894,7 +4899,7 @@ function fireOne(f, kind, e, noUse) {
 }
 // kind：今使ったカードの種類（'atk'／'skl'）。hitE：そのカードが最初に攻撃を当てた敵（アタックのとき）
 // fb8（項目7）：多段フォームの HIT（千本ノックのみ）。固定ダメージ（isAtk=false＝帯電・筋力なし）だが HIT とラッキーセブンには数える
-function formHit(e, d) { C.hits = (C.hits || 0) + 1; dmgEnemy(e, d, false); lucky7Chk(); }
+function formHit(e, d) { if (e && e.revGuard) return; /* fb18（項目7） */ C.hits = (C.hits || 0) + 1; dmgEnemy(e, d, false); lucky7Chk(); }
 // fb8（項目7）：捨て時トリガーのフォーム（隠し球）。効果で手札を捨てたとき（onDiscard）に、このターン未発動なら1回。ターン終了の手札流しでは呼ばれない
 function discForms() {
   const fs = (C && C.forms || []).filter(f => !f.used && FORM_TRIG(f.id) === 'disc');
@@ -4913,7 +4918,7 @@ function fireForms(kind, hitE) {
       if (!alive().length) break;
       let e = null;
       // アタックのフォーム：対象（最初に攻撃が当たった敵）が生きているときだけ発動・消費（倒れていたら発動せず、次のアタックまで持ち越す）
-      if (kind === 'atk') { e = hitE; const F = FORM[f.id](f.lv); if ((!e || e.hp <= 0 || !C.en.includes(e)) && !((F.rand || F.all) && alive().length)) continue; } // fb8：ランダム対象の多段フォームは対象が倒れていても生存敵がいれば発動
+      if (kind === 'atk') { e = hitE; const F = FORM[f.id](f.lv); if (e && e.revGuard) continue; /* fb18（項目7）：対象が形態移行した＝発動・消費せず次のアタックへ温存 */ if ((!e || e.hp <= 0 || !C.en.includes(e)) && !((F.rand || F.all) && alive().length)) continue; } // fb8：ランダム対象の多段フォームは対象が倒れていても生存敵がいれば発動
       fireOne(f, kind, e, false);
     }
   } finally { BFX = keepFx; CUR_EL = keepEl; }
@@ -5031,7 +5036,8 @@ function axisCount(deck = (S && S.deck) || []) {
   return n;
 }
 const BURN_GIVERS = ['fireball', 'spellblade', 'inferno', 'explode', 'soulfire', 'guren'], FROST_GIVERS = ['icebolt', 'spellblade', 'frostwall', 'blizzard', 'freezeseal'];
-const NEEDS = { flameblade: BURN_GIVERS, icearmor: FROST_GIVERS, hyosatsu: FROST_GIVERS };
+const DISC_GIVERS = ['focus', 'batthrow', 'sign', 'keien', 'kensei']; // fb18（項目5）：手札を効果で捨てるカード（pickQ disc/multi）。ダイビングキャッチ（捨て札から戻す）は含めない
+const NEEDS = { flameblade: BURN_GIVERS, icearmor: FROST_GIVERS, hyosatsu: FROST_GIVERS, fakebunt: DISC_GIVERS }; // fb18：フェイクバント＝捨てるカードが無いと効果が出ない
 function canAppear(id, deck = (S && S.deck) || []) { const g = NEEDS[id]; return !g || deck.some(c => partsOf(c).some(p => g.includes(p))); }
 const bigAxis = ax => (ax.hit === ax.disc ? (Math.random() < 0.5 ? 'hit' : 'disc') : ax.hit > ax.disc ? 'hit' : 'disc');
 function axisRoll(ax) { if (!ax.hit && !ax.disc) return null; const b = bigAxis(ax); return Math.random() < 0.7 ? b : b === 'hit' ? 'disc' : 'hit'; }
@@ -5455,7 +5461,7 @@ function stPendOf(e) { if (IS_TEST || !e || !e.stPend) return null; if (Date.now
 function stFlush() { try { if (C && C.en) C.en.forEach(e => { e.stPend = null; }); } catch (er) { /* noop */ } }
 function stLand(ev) { try { const e = C && ev && ev.pd && C.en[ev.who]; if (!e || !e.stPend) return; e.stPend[ev.st] = Math.max(0, (e.stPend[ev.st] || 0) - ev.pd); if (S.screen === 'combat') render(); } catch (er) { /* noop */ } }
 function applyE(e, k, n) {
-  if (!e || e.hp <= 0 || n <= 0) return;
+  if (!e || e.hp <= 0 || n <= 0 || e.revGuard) return; // fb18（項目7）
   if (k === 'burn' && has('ash')) n += 1;
   if (k === 'frost' && has('frostcharm')) n += 1;
   if (k === 'shock' && has('bell')) n += 1;
@@ -5466,7 +5472,7 @@ function applyE(e, k, n) {
 }
 // スタン：次の1ターン行動不能。立ち直った直後の1ターンはスタン耐性（連続スタン防止）
 function stunE(e, n) {
-  if (!e || e.hp <= 0) return false;
+  if (!e || e.hp <= 0 || e.revGuard) return false; // fb18（項目7）
   if (e.st.stunres > 0) { fxq({ k: 'txt', who: C.en.indexOf(e), t: 'スタン耐性！', col: '#9fdcff' }); return false; }
   if (e.st.stun > 0) return false;
   e.st.stun = n; e.stunAt = Date.now();
@@ -5484,7 +5490,7 @@ function atkDmg(base, e, el = CUR_EL) {
   return Math.max(0, d);
 }
 function dmgEnemy(e, d, isAtk, pierce = false) {
-  if (!e || e.hp <= 0) return;
+  if (!e || e.hp <= 0 || e.revGuard) return; // fb18（項目7）
   if (isAtk && C.fmRec && !C.fmHit) C.fmHit = e; // v3.6 Phase 4：このカードで最初に攻撃が当たった敵（フォームの対象）
   const idx = C.en.indexOf(e);
   if (isAtk && e.st.shock > 0) d += e.st.shock;
@@ -5533,8 +5539,12 @@ function revSched(e, idx, H) {
   setTimeout(() => { if (!ok()) return; e.revPend = null; banner(R.banner, false); C.bannerLong = true; toast(R.toast); if (C.rvB) { C.rvB = false; if (!C.over) C.busy = false; } rr(); }, H + 2000);
 }
 function rvAnim(p, e, lag, now) { return now < p.at1 ? (animAttr('e-hit', (e.hitAt || 0) + lag, 450) || { cls: '', style: '' }) : (animAttr('e-rvc', p.at1, 700) || { cls: 'e-rvh', style: '' }); }
+/* fb18（項目7）：形態移行ガード。第一形態を倒した「同じ行動」の残り（多段の残りヒット・追撃・合成の2つ目の素材／もう1回・
+   カード後半の状態異常・フォーム・複数捨ての捨て時トリガー）は第二形態に当てない。行動が終わったら revGuardOff で解除する */
+function revGuardOff() { if (C && C.en) C.en.forEach(x => { if (x.revGuard) x.revGuard = false; }); }
 function reviveBoss(e, idx) {
   const R = REVIVE[e.id] || REVIVE.dragon;
+  e.revGuard = true; // fb18（項目7）
   const rv0 = IS_TEST ? null : { spr0: e.spr, n0: e.n, hit0: e.hitAt, at1: Date.now() + 60000, at2: Date.now() + 60000 }; // fb10（項目16）：表示用の第1形態
   e.revived = true; e.phase = 2; e.turn = 0; e.sum = 0; if (IS_TEST) hpqClear(e.uid); // fb8（項目9）。fb10：HP 0 までの段階描写は残す（着弾で 0）
   stFlush(); // fb10（項目12）
@@ -5562,7 +5572,7 @@ function reviveBoss(e, idx) {
 //   ・プレイヤーのカード攻撃は必ず hit／hitAll／hitRand を通る（ほかに呼ぶところはない）
 //   ・dmgEnemy は追撃（comboHit）・フォームの固定ダメージ・火炎瓶・燃焼など「数えないもの」も通るので、そこで数えると切り分けられない
 //   ・生きている敵へ実際に dmgEnemy を呼んだ回数＝ヒット数（hitAll は生存敵の数だけ増える。ブロックで全部防がれても当たりは当たり）
-function hitOne(e, d) { C.hits = (C.hits || 0) + 1; CUR_HN = C.hits; try { dmgEnemy(e, d, true); } finally { CUR_HN = 0; } lucky7Chk(); }
+function hitOne(e, d) { if (e && e.revGuard) return; /* fb18（項目7）：HIT に数えない */ C.hits = (C.hits || 0) + 1; CUR_HN = C.hits; try { dmgEnemy(e, d, true); } finally { CUR_HN = 0; } lucky7Chk(); }
 /* v4.0 第2弾：ラッキーセブン。HIT が加算された直後に判定（hitAll などで複数ヒットが続いても、7 以上になったその1ヒットで発動）。
    そのターンの発動済み数 C.l7n が置いた枚数 C.pw.lucky7 に届くまで発動でき、7 に達した瞬間に未発動分をまとめて発動（2枚ならエナジー+2・2枚引く）。
    C.l7n はターン開始で0。HIT が既に7以上のターンに追加で置いた分は、そのターンの次のヒットで発動する。敵が全滅したヒットでは発動しない（発動済みにはする） */
@@ -5583,12 +5593,12 @@ const meetAdd = n => (n >= 2 && C && C.pw && C.pw.meet > 0 ? C.pw.meet : 0); // 
 function hit(base, n = 1, each) {
   base += meetAdd(n); const raw = base, cb = bCombo(); base = bD(base); // 合成カードの追加効果（通常カードでは何もしない）
   const first = tgt();
-  for (let i = 0; i < n; i++) { const e = tgt(); if (!e) break; const dd = atkDmg(foeB(raw, base, e), e); hitOne(e, dd); if (C.spl) splash(e, dd); if (each) each(e); if (i === 0 && cb) comboHit(tgt(), raw, cb); }
+  for (let i = 0; i < n; i++) { const e = tgt(); if (!e || e.revGuard) break; /* fb18（項目7）：形態移行したら残りヒットは打ち切り */ const dd = atkDmg(foeB(raw, base, e), e); hitOne(e, dd); if (C.spl) splash(e, dd); if (each) each(e); if (i === 0 && cb) comboHit(tgt(), raw, cb); }
   return first;
 }
 function splash(e, d) { const fr = C.spl.fr || [1, 3], v = Math.max(1, Math.floor(d * fr[0] / fr[1])); alive().forEach(x => { if (x !== e) { dmgEnemy(x, v, false); C.splHit = 1; } }); }
 function hitAll(base) { const raw = base, cb = bCombo(); base = bD(base); alive().forEach(e => hitOne(e, atkDmg(foeB(raw, base, e), e))); if (cb) alive().forEach(e => comboHit(e, raw, cb)); }
-function hitRand(base, n) { base += meetAdd(n); const raw = base, cb = bCombo(); base = bD(base); for (let i = 0; i < n; i++) { const a = alive(); if (!a.length) break; const e = pick(a); hitOne(e, atkDmg(foeB(raw, base, e), e)); if (i === 0 && cb) comboHit(e, raw, cb); } }
+function hitRand(base, n) { base += meetAdd(n); const raw = base, cb = bCombo(); base = bD(base); for (let i = 0; i < n; i++) { const a = alive().filter(x => !x.revGuard); /* fb18（項目7） */ if (!a.length) break; const e = pick(a); hitOne(e, atkDmg(foeB(raw, base, e), e)); if (i === 0 && cb) comboHit(e, raw, cb); } }
 // noDebuff=true：敵自身の脱力・氷結を無視した値（v3.4fix：浄化ターンの行動予定用。浄化で消えるデバフを予告に含めない）
 // 敵の攻撃力倍率（v3.5 P1.5：ラスボス×1.2、6階以上の道中の敵×1.1 を追加。予告表示と実際のダメージで共通）
 function enemyAtkMulOf(e) {
@@ -5631,12 +5641,30 @@ function playerDead() {
     return false;
   }
   C.over = true;
-  S.screen = 'defeat'; svClear(); // セーブ：敗北が確定したら即削除
-  AU.bgm('defeat'); AU.se('defeat');
+  // fb18（項目2）：敗北の確定（操作停止・保存の削除）は即時。画面は LOSE_MS の余韻のあとで defeat へ（被弾→倒れ込み＋暗転）
+  C.lost = { t: Date.now() }; C.busy = true; C.lockOn = false; C.banner = ''; C.bannerLong = false;
+  if (IS_TEST) { S.screen = 'defeat'; svClear(); AU.bgm('defeat'); AU.se('defeat'); C.lost.done = 1; return true; } // テスト経路は従来どおり即時
+  svClear(); // セーブ：敗北が確定したら即削除（余韻中の再読み込みで生き返らない）
+  const c0 = C;
+  setTimeout(() => { try { if (S && C === c0 && C.lost && !C.lost.done && S.screen === 'combat') { AU.se('defeat'); render(); } } catch (e) { /* noop */ } }, LOSE_HIT); // 倒れ込み
+  setTimeout(() => loseGo(c0), LOSE_MS);
+  try { AU.bgm('silence'); } catch (e) { /* noop */ } // BGM はフェードアウト（sceneSong も C.lost なら silence）
   return true;
 }
+// fb18（項目2）：敗北の余韻 → 敗北画面。c0＝その戦闘（余韻中にタイトルへ戻った・×で閉じた＝S/C が変わったら何もしない）
+const LOSE_HIT = 600, LOSE_MS = 1550, LOSE_SKIP = 500;
+function loseGo(c0) {
+  if (!S || !C || (c0 && C !== c0) || !C.lost || C.lost.done) return;
+  C.lost.done = 1; S.modal = null; S.zoom = null;
+  try { TIP.hide(); } catch (e) { /* noop */ }
+  S.screen = 'defeat';
+  AU.bgm('defeat');
+  render();
+}
+function loseSkip() { if (S && C && C.lost && !C.lost.done && S.screen === 'combat' && Date.now() - C.lost.t >= LOSE_SKIP) { loseGo(C); return true; } return false; }
 function startPlayerTurn() {
   if (!C || C.over) return;
+  revGuardOff(); // fb18（項目7：安全側の解除）
   C.turn++;
   C.hits = 0; // v4.0（A3・A4）：HIT数はプレイヤーのターン開始で0に戻す（ヒットSEのピッチも hn＝C.hits 由来なので同時に戻る）
   C.l7n = 0; C.discN = 0; C.dsT = 0; // ラッキーセブン発動済み数／fb12：効果で捨てた枚数・代走（ターンに1回）
@@ -5691,7 +5719,7 @@ function startPlayerTurn2() {
 function nagashiFire() {
   const q = C.nextHits || []; if (!q.length || C.over) return; C.nextHits = [];
   const kE = CUR_EL; CUR_EL = 'sword';
-  try { q.forEach(o => { if (alive().length) { hitRand(o.d, o.n); tick(`⚾ 流し打ち：ランダムな敵に <b>${o.d}</b>ダメージ×${o.n}`); } }); } finally { CUR_EL = kE; }
+  try { q.forEach(o => { if (alive().length) { hitRand(o.d, o.n); tick(`⚾ 流し打ち：ランダムな敵に <b>${o.d}</b>ダメージ×${o.n}`); } }); } finally { CUR_EL = kE; revGuardOff(); } // fb18（項目7）
   checkWin();
 }
 const STUN_MS = 2600;
@@ -5834,7 +5862,7 @@ function discPickStart() {
   if (!C) return;
   const Q = C.dpQ || (C.dpQ = []);
   while (Q.length < (C.dpN | 0)) Q.push({ src: '選球眼', mode: 'disc' }); // 互換：C.dpN だけを積む旧形式の予約は選球眼として扱う
-  if (C.over) { Q.length = 0; C.dpN = 0; C.dpick = null; return; }
+  if (C.over) { Q.length = 0; C.dpN = 0; C.dpick = null; revGuardOff(); return; }
   if (C.dpick) return;
   while (Q.length && !C.over) {
     const o = Q.shift(); C.dpN = Q.length;
@@ -5844,6 +5872,7 @@ function discPickStart() {
   }
   if (C.over) Q.length = 0;
   C.dpN = Q.length;
+  revGuardOff(); // fb18（項目7）：カードの処理（選択予約・捨て時トリガーまで）が終わった＝行動完了
 }
 // 選べなかった予約：選択に依らない効果だけ（draw）
 function pickSkip(o) { if (o && o.draw > 0 && !C.over) draw(o.draw); }
@@ -5893,7 +5922,7 @@ function discPileDo(j, o) {
 }
 function endTurn() {
   if (!C || C.busy || C.over || discPicking()) return;
-  C.busy = true; banner('敵のターン'); hpqClear(); stFlush(); // fb8（項目9）・fb10（項目12）
+  C.busy = true; banner('敵のターン'); hpqClear(); stFlush(); revGuardOff(); // fb8（項目9）・fb10（項目12）・fb18（項目7：安全側の解除）
   // v4.0：氷の鎧＝基礎値（C.pw.icearmor）＋氷結している生存敵の数×1体あたり（C.pw.icefrost）。数えるのはこの時点（敵の行動前＝氷結が半減する前）
   if (C.pw.icearmor > 0 || C.pw.icefrost > 0) {
     const fz = alive().filter(e => e.st.frost > 0).length, add = fz * (C.pw.icefrost || 0), v = (C.pw.icearmor || 0) + add;
@@ -5958,6 +5987,7 @@ function bossCleanse(e, idx) {
 }
 function enemyPhase(idx) {
   if (!C || C.over) return;
+  revGuardOff(); // fb18（項目7：安全側の解除）
   while (idx < C.en.length && C.en[idx].hp <= 0) idx++;
   if (idx >= C.en.length) { endRound(); render(); return; }
   const e = C.en[idx];
@@ -5975,7 +6005,7 @@ function enemyAct(idx) {
     const v = e.st.burn;
     // v3.4fix：このダメージで復活（第2形態）すると燃焼は0にリセットされる → そこからさらに減らして -1 にしない。ログの名前も受けた時点のもの
     const nm = e.n; log(`${nm} は燃焼で${v}ダメージ`);
-    dmgEnemy(e, v, false, true); if (e.st.burn > 0) e.st.burn--;
+    dmgEnemy(e, v, false, true); if (e.st.burn > 0) e.st.burn--; revGuardOff(); // fb18（項目7）：燃焼は単発（復活で燃焼は0に）
     tick(`🔥 燃焼：${nm}に <b>${v}</b> ダメージ${e.hp <= 0 ? '　→ 倒れた！' : ''}`);
     if (e.hp <= 0) { next(900); return; }
     render(); later(() => enemyAct2(idx), 850); return;
@@ -6056,7 +6086,7 @@ function usePotion(i) {
   if (p.tg && !tgt()) return;
   S.potions.splice(i, 1);
   CUR_EL = null;
-  p.p();
+  try { p.p(); } finally { revGuardOff(); } // fb18（項目7）
   CUR_EL = null;
   log(`${p.n} を使用`);
   AU.se('potion');
@@ -6110,8 +6140,8 @@ function priceMod(p) { return Math.floor(p * (has('scale') ? 0.8 : 1)); }
 const cardPrice = r => priceMod(r === 0 ? R(45, 60) : r === 1 ? R(70, 90) : R(130, 160));
 function genShop() {
   // カード5枚：コモン2・レア2・スーパーレア1。うち1枚は必ずパワーカード。fb12：軸カードを持っていれば3枚目（レア枠）を軸棚（軸の選び方は報酬と同じ・R→C・価格は実レア度）
-  const used = new Set(), at = axisRoll(axisCount());
-  const cards = [0, 0, 1, 1, 2].map((r, i) => { let id = i === 2 && at ? axisPick(at, 1, used, false) : null, g = 0; if (!id) do { id = pick(poolBy(r)); } while (used.has(id) && g++ < 20); used.add(id); return Object.assign({ c: mkCard(id), price: cardPrice(CARDS[id].r), sold: false }, i === 2 && at ? { ax: 1 } : {}); });
+  const used = new Set(), at = axisRoll(axisCount()); // fb18（項目5）：軸棚は出現条件（NEEDS）を見る＝捨てるカードが無ければフェイクバントを出さない
+  const cards = [0, 0, 1, 1, 2].map((r, i) => { let id = i === 2 && at ? axisPick(at, 1, used, true) : null, g = 0; if (!id) do { id = pick(poolBy(r)); } while (used.has(id) && g++ < 20); used.add(id); return Object.assign({ c: mkCard(id), price: cardPrice(CARDS[id].r), sold: false }, i === 2 && at ? { ax: 1 } : {}); });
   if (!cards.some(it => CARDS[it.c.id].t === 'pow')) {
     const pid = pick(POWER_CARDS.filter(k => !used.has(k)));
     cards[at ? [0, 1, 3][R(0, 2)] : R(0, 3)] = { c: mkCard(pid), price: cardPrice(CARDS[pid].r), sold: false }; // 軸棚は上書きしない
@@ -6919,7 +6949,8 @@ const AU = (() => {
       case 'craft': return 'alchemy';
       case 'shop': return 'shop'; // v3.4（9）：商人の曲
       case 'pick': case 'upconfirm': { const bk = S.pk && S.pk.back; return bk === 'rest' ? 'rest' : bk === 'event' ? ((S.ev && S.ev.e.bgm) || 'calm') : bk === 'shop' ? 'shop' : mapSong(); }
-      case 'combat': if (C && C.finale) return Date.now() - C.finale.t < FINALE_FANFARE - 50 ? 'silence' : 'victory'; // fb7：着弾基準・K.O.! 着地で勝利曲
+      case 'combat': if (C && C.lost) return 'silence'; // fb18（項目2）：敗北の余韻
+        if (C && C.finale) return Date.now() - C.finale.t < FINALE_FANFARE - 50 ? 'silence' : 'victory'; // fb7：着弾基準・K.O.! 着地で勝利曲
         // v3.5 P3：第2形態のクライマックスはボスごとに別の曲（ドラゴン／ダークレン）
         return C && C.climax ? (C.en && C.en.some(e => e.id === 'darkren') ? 'climax_darkren' : 'climax_dragon') : C && (C.kind === 'boss' || C.kind === 'midboss') ? 'boss' : 'battle';
       case 'victory': return 'victory';
@@ -11079,7 +11110,7 @@ function idleStyle(period = 2400) { return `animation-delay:-${Date.now() % peri
 const ZONE_N = { 1: '塔の入口・石造りの通路', 2: '中庭・図書館', 3: '玉座への回廊・炎の間', 4: '魔王の間' };
 const GAME_TITLE = 'STRAY SLUGGER';
 // fb8（項目12）：ビルド番号（タイトル右下・現在地モーダルに表示）。公開のたびに更新する（スマホ版の再同期時に監督が番号を合わせる）
-const BUILD_NO = '2026-12-04.31';
+const BUILD_NO = '2026-12-04.32';
 // 起動時に前回のビルド番号（localStorage ss_last_build）と比べ、変わった初回の起動だけタイトルに「新版に更新されました」を出す
 //   （キーが無い＝この機能より前の版から来た場合も「変わった」扱い。キャッシュで古い版を見ていないかの確認用）
 const BUILD_NEW = (() => { try { if (typeof localStorage === 'undefined') return null; const prev = localStorage.getItem('ss_last_build'); if (prev === BUILD_NO) return null; localStorage.setItem('ss_last_build', BUILD_NO); return prev || '-'; } catch (e) { return null; } })();
@@ -11251,7 +11282,7 @@ function heroSpRig(scale, mode, t0, extraStyle, dark) {
   if (!spHas(k)) { if (dark && spHas('dark_idle')) { k = 'dark_idle'; delete o.frame; } else return null; }
   if (!spMeta(k).loop && o.frame == null) { o.dur = typeof d === 'string' ? RIG_DUR[d] : d; o.t0 = t0 || spT('rig-' + mode); }
   // spritefix（項目3）：戦闘の攻撃・被弾（レン／ダークレン）は1回再生のあと idle ループへ自動で戻る（勝利・素振り等の1回→静止は従来どおり）
-  if (SP_BACK[mode] && o.frame == null && !(mode === 'spin' && (!C || C.won || S.screen !== 'combat'))) {
+  if (SP_BACK[mode] && o.frame == null && !(mode === 'spin' && (!C || C.won || S.screen !== 'combat')) && !(C && C.lost && mode === 'hit')) { // fb18：敗北の余韻中の被弾は idle に戻さない
     // fb7（項目1・13）：勝利が決まった後のカード使用モーションは idle ではなく残心（ready）へ戻す
     const ik = dark ? (spHas('dark_idle') ? 'dark_idle' : 'idle') : C && C.won && !IS_TEST && S.screen === 'combat' && mode !== 'spin' && spHas('ready') ? 'ready' : 'idle'; if (ik !== k && spHas(ik)) o.then = ik; }
   if (o.then && /attack$/.test(k)) o.xf = SP_XF; // fb3 P2（項目7-4）：攻撃（背中向きで終わる）→ idle はクロスフェード
@@ -11777,7 +11808,8 @@ function pwChips() {
     else if (F.draw && !F.str) { ic = uiIc('deck', '🃏', 'gi-st'); v = third(F.draw); }
     else if (F.en) { ic = uiIc('energy', '⚡', 'gi-st'); v = '+' + third(F.en); }
     else if (F.str) { ic = stIc('str'); v = '+' + third(F.str); }
-    else { const k = Object.keys(F.eTg || F.eAll || {})[0] || 'weak'; ic = stIc(k); v = third((F.eTg || F.eAll)[k] || 1); }
+    else if (F.drawFix) { ic = uiIc('deck', '🃏', 'gi-st'); v = F.drawFix + (F.disc ? '<small>捨' + F.disc + '</small>' : ''); } // fb18（項目3）：選球眼・サイン交換＝引いて選んで捨てる
+    else { const eo = F.eTg || F.eAll || {}; const k = Object.keys(eo)[0] || 'weak'; ic = stIc(k); v = third(eo[k] || 1); } // fb18：想定外の形でも例外にしない
     const tip = `🔖 フォーム：${f.nm}\n${plain(formTxt(f.id, f.lv))}\n${f.used ? '✔ このターンは発動済み（次のターン開始時に戻る）' : 'このターンはまだ発動していない'}\nパワー合成で刻まれた効果：この戦闘中ずっと有効。固定値（筋力・脱力・脆弱は乗らない）${sl ? `。紋章+${sl}は1回ごとに加算済み` : ''}。`;
     out.push(`<span class="st good pw fm${f.used ? ' used' : ''}" data-tip="${tip}"><i class="fmk">刻</i>${ic}<b>${v}</b></span>`);
   }));
@@ -11961,6 +11993,8 @@ function enemyBarrier(e, now) {
   if (e.bkGone && now - e.bkGone.t < 350) return barrierHTML(e.bkGone.v, now, 0, 0, { en: 1, dk: !!e.rig, out: now - e.bkGone.t });
   return '';
 }
+// fb18（項目2）：敗北の余韻の暗転（LOSE_HIT から LOSE_MS まで。押すと 0.5 秒後から飛ばせる）
+function loseVeilHTML(now) { if (!C || !C.lost || C.lost.done) return ''; const el = Math.max(0, now - C.lost.t); return `<div class="loseveil" style="animation-delay:-${el}ms"></div>`; }
 function rCombat() {
   const now = Date.now();
   const z = zoneOf(C.f), nar = narrow();
@@ -12020,7 +12054,8 @@ function rCombat() {
   //   撃破〜着地は残心（ready：attack のコマ2で構えて見届ける・呼吸の上下ゆれ）。IS_TEST は従来どおり
   const wp = C.won && !IS_TEST ? (C.winPoseAt || Infinity) : 0;
   if (wp && !C.finale && now >= wp && now - wp < RIG_DUR.spin) pc.push(['spin', wp]);
-  if (pc.length) [mode, t0] = pc.reduce((a, b) => (b[1] > a[1] ? b : a));
+  if (C.lost) { const el = now - C.lost.t; mode = el < LOSE_HIT ? 'hit' : 'down'; t0 = el < LOSE_HIT ? (C.pHitAt || C.lost.t) : 0; } // fb18（項目2）：敗北の余韻
+  else if (pc.length) [mode, t0] = pc.reduce((a, b) => (b[1] > a[1] ? b : a));
   else if (C.stunned) mode = 'hit';
   else if (wp && now < wp) mode = 'ready';
   else if (C.won) { mode = C.finale ? 'win' : 'happy'; if (wp && C.finale) t0 = wp; }   // v3.3：勝利の余韻（勝利ポーズ）
@@ -12037,7 +12072,7 @@ function rCombat() {
   // fb3 P1（項目17-短期）：背景を「遠景」に（中間色のかすみを1枚重ねて彩度・コントラストを約2割下げる。静的な CSS の重ねだけ＝毎フレームの負荷なし。第2形態・影の塔の派生にも同じく効く）
   const bgStyle = bgu ? `background-image:${tint}linear-gradient(180deg,rgba(6,5,10,.18),rgba(6,5,10,.42) 70%,rgba(6,5,10,.7)),${BG_HAZE},url(${bgu})` : '';
   const kos = koShake(now); // v3.7 P2（メモ5・8）：K.O.! の着地でフィールドを軽く揺らす
-  return `<div class="field z${z}${C.finale ? ' finfield' : ''}${C.climax ? ' climax' : ''}${isS2() ? ' s2' : ''}${kos !== null ? ' koshk' : ''}${bgu && bgu.indexOf('image/webp') > 0 ? ' hq' : ''}" style="${bgStyle}${kos !== null ? `;animation-delay:${kos}ms` : ''}">
+  return `<div class="field z${z}${C.lost && now - C.lost.t >= LOSE_HIT ? ' lost' : ''}${C.finale ? ' finfield' : ''}${C.climax ? ' climax' : ''}${isS2() ? ' s2' : ''}${kos !== null ? ' koshk' : ''}${bgu && bgu.indexOf('image/webp') > 0 ? ' hq' : ''}" style="${bgStyle}${kos !== null ? `;animation-delay:${kos}ms` : ''}">
       ${logHTML()}${tickerHTML()}
       <div id="hero" class="unit">
         <div class="sprwrap" style="${sprBox(SPR.REN.w * (nar ? 2 : compact() ? 4 : 5), SPR.REN.h * (nar ? 2 : compact() ? 4 : 5))}">${barrier}${C.p.st.stun > 0 || C.stunned ? '<div class="dizzy">💫</div>' : ''}<div id="hero-spr">${heroWinRig(nar ? 2 : compact() ? 4 : 5, mode, t0, pexpr, wp, now)}</div></div>
@@ -12048,7 +12083,7 @@ function rCombat() {
       <div class="enemies">${en}</div>
       ${bannerHTML()}${cntHTML()}
     </div>
-    ${finaleHTML()}${koOverlayHTML()}${discPickHTML()}
+    ${finaleHTML()}${koOverlayHTML()}${discPickHTML()}${loseVeilHTML(now)}
     <div class="bottom${C.over ? ' locked' : ''}${C.stunned ? ' stunned' : ''}">
       <div class="bcol l">
         <div class="energy" data-tip="エナジー ${C.p.energy}/${maxE}\nカードを使うのに必要。毎ターン最大まで回復する。">${C.nextEn > 0 ? `<i class="ennext">次+${C.nextEn}</i>` : ''}<span class="en-now">${numS(C.p.energy)}</span><span class="en-max">${numS('/' + maxE)}</span></div>
@@ -12068,6 +12103,24 @@ function cntHTML() {
   return `<div class="cntr"><span class="cnt hitc${h ? ' on' : ''}${ph ? ' cpls' : ''}" data-tip="HIT ${h}\nこのターンにカードの攻撃が敵に当たった回数。\n自分のターン開始時に0に戻る。">HIT ${numS(h)}</span></div>`;
 }
 // v4.0（A1-4）→ fb12：選択モーダル（閉じる操作は無し）。disc＝クリックで1枚捨てる／multi＝トグルして「決定」／pile＝捨て札の一覧から1枚
+// fb18（項目3）：全画面の重ね表示の生存条件マップ（描画の条件と同じもの）。並びは「内側・具体的なもの」を先に書く。
+//   sel＝重ね表示のルート要素に付くクラス、alive＝それを描画している状態があるか。安全策（pointerdown）と fb18 テストが参照する。
+const OVL_ALIVE = [
+  { sel: '.dpickm', alive: () => !!(C && C.dpick) },          // 捨てる・戻すカードの選択（discPickHTML）
+  { sel: '.svm', alive: () => !!(SV && SV.ui) },              // タイトルの「はじめから／削除」確認
+  { sel: '.eupbg,.eup', alive: () => !!(S && S.eup) },        // エナジーアップ
+  { sel: '.rpop', alive: () => !!(S && S.relicPop) },         // レリック獲得
+  { sel: '.fusion', alive: () => !!(S && S.craftRev) },       // 合成の演出
+  { sel: '.modal', alive: () => !!(S && S.modal) },           // デッキ・山札・捨て札・レリック・ポーション・ターン終了確認・現在地
+];
+function ovlOf(t) { // 押された要素に一番近い重ね表示（内側優先）。無ければ null
+  let best = null, bestEl = null;
+  for (const o of OVL_ALIVE) {
+    const el = t.closest(o.sel);
+    if (el && (!bestEl || (el !== bestEl && bestEl.contains(el)))) { best = o; bestEl = el; } // 同じ要素なら表の先の方（具体的な方）を優先
+  }
+  return best;
+}
 function discPickHTML() {
   if (!C || !C.dpick || C.over) return '';
   const p = C.dpick, m = p.mode, sel = p.sel || [], need = m === 'multi' && p.k ? Math.min(p.k, C.hand.length) : 0;
@@ -12917,13 +12970,19 @@ if (typeof document !== 'undefined' && document.addEventListener) {
   // (a) このゲームはドラッグ＆ドロップを使わない。ブラウザ標準のD&D（画像・文字のドラッグ）を始めない
   //     （音量ボタンをスライダーのつもりでドラッグしたとき、再描画でドラッグ元が消えるとマウス操作が戻らないことがある）
   document.addEventListener('dragstart', ev => { try { ev.preventDefault(); } catch (e) { /* noop */ } }, true);
+  // fb18（項目2）：敗北の余韻は 0.5 秒後からクリック／タップ／キーで飛ばせる（click＝押して離した後なので、次の画面のボタンを誤って押さない）
+  document.addEventListener('click', ev => { try { if (loseSkip()) { ev.stopPropagation(); ev.preventDefault(); } } catch (e) { /* noop */ } }, true);
+  document.addEventListener('keydown', ev => { try { if (loseSkip()) { ev.stopPropagation(); ev.preventDefault(); } } catch (e) { /* noop */ } }, true);
   // (b) 状態と食い違って残った全画面の重ね表示（エナジーアップ・レリック獲得・合成の演出・モーダル）を押したら、描き直して取り除く
+  // fb18（項目3）：重ね表示ごとの「表示条件（生存条件）」を OVL_ALIVE の1つの表で持ち、描画側と同じ条件で判定する。
+  //   押された要素に一番近い（内側の）重ね表示を1つ選び、その表示条件が偽のときだけ「古い表示」として描き直す。
+  //   以前は「.modal なのに S.modal が無い」を一律に古い扱いにしていたため、C.dpick で出す捨てる選択（.modal.dpickm）を
+  //   押すたびに render() で押した要素が消え、PC のマウスでは click が届かず詰んでいた。新しい .modal を足すときはここに1行足す。
   document.addEventListener('pointerdown', ev => {
     try {
       if (!S || !ev.target || !ev.target.closest) return;
-      const t = ev.target;
-      const stale = (t.closest('.eupbg,.eup') && !S.eup) || (t.closest('.rpop') && !S.relicPop) || (t.closest('.fusion') && !S.craftRev) || (t.closest('.modal') && !S.modal);
-      if (stale) { TIP.hide(); render(); }
+      const o = ovlOf(ev.target);
+      if (o && !o.alive()) { TIP.hide(); render(); }
     } catch (e) { /* noop */ }
   }, true);
   // (c) 想定外の例外が出ても画面が古いまま固まらないよう、ツールチップ・ドラッグ状態を片付けて描き直す（連続しないよう間隔をあける）
@@ -13249,6 +13308,78 @@ Object.assign(A, {
   svUi(k) { SV.ui = k; render(); },
   svDel() { AU.unlock(); svBad(); SV.ui = null; render(); }
 });
+/* fb18（項目4）：スペースの×で閉じたらゲームを終了する（Muse スペースは×で iframe を壊さず隠すことがあり、visibilitychange が来ない）。
+   2段設計：強い合図（pagehide／ビューポート0／document.hidden=false のまま全画面の目印が不可視（IntersectionObserver）・rAF の間隔>400ms が続く）
+   → すぐ音を止めて保存、CL.STRONG_MS（約2秒）続いたら終了状態。弱い合図（document.hidden）→ 音停止＋保存は既存、CL.WEAK_MS（30秒）続いたら終了状態。
+   iframe 内の blur → 音停止＋保存（終了はしない。focus で戻る）。PC の blur 単独では終了しない。
+   終了状態＝suspendSilent：AU.unlock しない・タイトル BGM を鳴らさない（AU の理由 'end' を立てたまま。次に画面を押したら外す）・
+   タイマー/FX 停止・S=C=null（タイトルの「つづきから」。戦闘中は戦闘開始の時点から＝従来の「つづきから」と同じ）。C.lost／defeat／ending では再保存しない。
+   診断：SSQ.dg（クラッシュ記録 ssq_s の dg）に合図の出入りを残す（heby の実機で原因を確定するため） */
+const CL = { inFrame: (() => { try { return window.self !== window.top; } catch (e) { return true; } })(), strongAt: 0, weakAt: 0, ended: false, why: '', ph: 0, io: 1, rq: 0, slowN: 0, slowLog: 0, sw: '', STRONG_MS: 2000, WEAK_MS: 30000, RAF_SLOW: 400, TICK: 250 };
+function clDg(k, v) { try { if (window.SSQ && SSQ.dg) SSQ.dg(k, v); } catch (e) { /* noop */ } }
+function clSave() { try { if (S && !(C && C.lost) && S.screen !== 'defeat' && S.screen !== 'ending') svCk(); } catch (e) { /* noop */ } }
+function suspendSilent(why) {
+  if (CL.ended) return; CL.ended = true; CL.why = why || '';
+  try { AU.onVisibility(true, 'end'); } catch (e) { /* noop */ } // 音は止めたまま（AU.unlock は呼ばない＝タイトル BGM も鳴らさない）
+  clDg('end', `${why}@${S ? S.screen : 'title'}`);
+  if (!S) return;
+  clSave(); // 敗北の余韻中（C.lost）・defeat・ending では保存しない（svClear 済みのまま）
+  try { if (window.SSQ) SSQ.clean('xclose:' + why, S.screen); } catch (e) { /* noop */ }
+  try { TIP.hide(); if (S.rested) clearTimeout(S.rested.tm); craftTimersOff(); clearTimeout(EUP_T); if (C) { C.over = true; C.busy = true; } if (!IS_TEST) FX.clear(); } catch (e) { /* noop */ }
+  S = null; C = null; SV.ui = null; render();
+}
+function clStrong() {
+  if (CL.ph) return 'ph';
+  if (window.innerWidth === 0 || window.innerHeight === 0) return 'vp0';
+  if (document.hidden) return '';
+  if (CL.io === 0) return 'io';
+  if (CL.slowN >= 3) return 'raf';
+  return '';
+}
+function clTick() {
+  try {
+    const now = Date.now();
+    // タイマー自体が 1.5 秒以上止まっていた（重い処理でメインスレッドが塞がっていた）ときは、rAF の計測をやり直す（重い描画を「閉じた」と誤判定しない）
+    if (CL.lastTick && now - CL.lastTick > 1500) { CL.rq = 0; CL.slowN = 0; }
+    CL.lastTick = now;
+    // rAF の間隔：1つだけ予約し、来るまでの時間を測る（毎フレーム回さない）。400ms を超えて来ない確認が続いたら slowN を数える
+    if (CL.rq) { if (now - CL.rq > CL.RAF_SLOW) CL.slowN++; if (now - CL.rq > 3000) CL.rq = 0; } // 予約が失われても3秒で予約し直す（来たら slowN は戻る）
+    else { CL.rq = now; requestAnimationFrame(() => { const d = Date.now() - CL.rq; CL.rq = 0; if (d <= CL.RAF_SLOW) { if (CL.slowLog) { clDg('raf', 'ok'); CL.slowLog = 0; } CL.slowN = 0; } else if (!CL.slowLog) { clDg('raf', d + 'ms'); CL.slowLog = 1; } }); }
+    const sw = clStrong();
+    if (sw) {
+      if (!CL.strongAt) { CL.strongAt = now; CL.sw = sw; try { AU.onVisibility(true, 'cl'); } catch (e) { /* noop */ } clSave(); clDg('strong', `${sw} ${window.innerWidth}x${window.innerHeight}`); }
+    } else if (CL.strongAt) { CL.strongAt = 0; try { AU.onVisibility(false, 'cl'); } catch (e) { /* noop */ } clDg('strong', 'off'); }
+    if (document.hidden) { if (!CL.weakAt) CL.weakAt = now; } else CL.weakAt = 0;
+    if (!CL.ended && ((CL.strongAt && now - CL.strongAt >= CL.STRONG_MS) || (CL.weakAt && now - CL.weakAt >= CL.WEAK_MS))) suspendSilent(CL.strongAt && now - CL.strongAt >= CL.STRONG_MS ? CL.sw : 'hidden');
+  } catch (e) { /* noop */ }
+}
+try {
+  if (!IS_TEST && typeof document !== 'undefined' && document.addEventListener) {
+    window.__CL = CL;
+    // 全画面の目印（#app の外。描き直しで消えない）を IntersectionObserver で見る
+    try {
+      const sen = document.createElement('div'); sen.id = 'clsen'; sen.setAttribute('aria-hidden', 'true');
+      sen.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:0;z-index:-1';
+      document.body.appendChild(sen);
+      if (window.IntersectionObserver) new IntersectionObserver(es => { const v = es[es.length - 1].isIntersecting ? 1 : 0; if (v !== CL.io) { CL.io = v; clDg('io', v); } }, { threshold: [0] }).observe(sen);
+      // 診断のみ（終了の判定には使わない）：Chromium の IntersectionObserver v2（trackVisibility）で「隠されている（visibility:hidden・重なり）」かを記録。
+      //   1px の透明な目印を最前面の左上に置く。上に重なる要素があっても false になるので、誤判定を避けるため判定には使わない
+      try { const s2 = document.createElement('div'); s2.id = 'clsen2'; s2.setAttribute('aria-hidden', 'true'); s2.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;z-index:2147483646';
+        document.body.appendChild(s2); let lv = null;
+        new IntersectionObserver(es => { const e = es[es.length - 1]; if (e.isVisible === undefined) return; const v = e.isVisible ? 1 : 0; if (v !== lv) { lv = v; clDg('iov', v); } }, { threshold: [0], trackVisibility: true, delay: 500 }).observe(s2); } catch (e) { /* 未対応ブラウザ（Firefox など）は何もしない */ }
+    } catch (e) { /* noop */ }
+    setInterval(clTick, CL.TICK);
+    window.addEventListener('pagehide', () => { CL.ph = Date.now(); try { AU.onVisibility(true, 'cl'); } catch (e) { /* noop */ } clSave(); clDg('pagehide', ''); });
+    window.addEventListener('pageshow', ev => { if (!CL.ph) return; const g = Date.now() - CL.ph; CL.ph = 0; clDg('pageshow', g + 'ms'); if (ev.persisted && g >= CL.STRONG_MS) suspendSilent('ph'); else { try { AU.onVisibility(false, 'cl'); } catch (e) { /* noop */ } } });
+    document.addEventListener('visibilitychange', () => { clDg('vis', document.visibilityState); if (document.hidden) clSave(); });
+    let rsT = 0; window.addEventListener('resize', () => { const w = window.innerWidth, h = window.innerHeight; if (!w || !h || Date.now() - rsT > 3000) { rsT = Date.now(); clDg('rs', `${w}x${h}`); } });
+    window.addEventListener('blur', () => { clDg('blur', CL.inFrame ? 'frame' : 'top'); if (CL.inFrame) { try { AU.onVisibility(true, 'fblur'); } catch (e) { /* noop */ } clSave(); } });
+    window.addEventListener('focus', () => { clDg('focus', ''); if (CL.inFrame) { try { AU.onVisibility(false, 'fblur'); } catch (e) { /* noop */ } } });
+    // 終了状態から戻る：画面を押した／キーを押した＝見ている。音の止め理由 'end' を外す（タイトル BGM はここから）
+    const back = () => { if (!CL.ended) return; CL.ended = false; clDg('back', ''); try { AU.onVisibility(false, 'end'); } catch (e) { /* noop */ } };
+    document.addEventListener('pointerdown', back, true); document.addEventListener('keydown', back, true);
+  }
+} catch (e) { /* noop */ }
 // 保険：裏に回る・閉じるときに、安定した非戦闘状態だけ保存（svCk が戦闘・pick・intro 等を弾く）
 try { if (SV.on) { window.addEventListener('pagehide', svCk); document.addEventListener('visibilitychange', () => { if (document.hidden) svCk(); }); } } catch (e) { /* noop */ }
 try { if (SV.on) document.head.insertAdjacentHTML('beforeend', `<style id="svcss">
