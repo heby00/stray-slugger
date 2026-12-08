@@ -1,4 +1,4 @@
-# GitHub Pages 用分割ビルド — STRAY SLUGGER (build 2026-12-04.23)
+# GitHub Pages 用分割ビルド — STRAY SLUGGER (build 2026-12-04.24)
 
 作成 2026-12-07（v3）。元ファイル `files/swords-magic-roguelike/index.html`（16,947,510 B）は変更していない。
 
@@ -10,7 +10,7 @@ v3 で直したこと: push の実際の上限はさらに低く、6.0 MB の単
 
 | ファイル | サイズ (B) | 内容 |
 |---|---:|---|
-| `index.html` | 2,925,806 | ゲーム本体。フォント・背景・敵・アイコンなどの画像は従来どおり埋め込み。`AUD`・`CARD_IMG`・`SPRITE_IMG` を組み立てる処理もここにある |
+| `index.html` | 2,927,485 | ゲーム本体。フォント・背景・敵・アイコンなどの画像は従来どおり埋め込み。`AUD`・`CARD_IMG`・`SPRITE_IMG` を組み立てる処理もここにある |
 | `assets1.js` | 2,697,095 | 音声 1/5: BGM title, battle |
 | `assets2.js` | 2,349,759 | 音声 2/5: BGM boss, town |
 | `assets3.js` | 2,121,568 | 音声 3/5: BGM shadow, alchemy |
@@ -58,3 +58,11 @@ sha256（先頭8桁…末尾8桁）: index.html `617a906a…6c4355a9` / assets1.
 
 - 元ファイル（`files/swords-magic-roguelike/`）は読み取りしかしておらず、変更していない。
 - 1ファイルずつ push するなら、先に assets1〜5.js と assets_img.js を置き、最後に index.html を置くと、途中の状態が見えにくい。
+
+## fb11 更新（2026-12-07、build 2026-12-04.24）
+
+本体 index.html（16,949,189 B）に meta 3行＋空行を足した分割前ファイル（16,949,378 B）を split3.py で分割。assets1〜5.js・assets_img.js は .23 とバイト一致のため再pushなし。index.html のみ更新。http smoke NG 0/130・JSエラー0。
+
+## fb18 更新（2026-12-08、build 2026-12-04.32、未push）
+
+本体 index.html（17,007,250 B）の5行目の後に meta 3行を足した分割前ファイル `gh-pages-tools/pre_split_32.html` を split3.py（3.4MB）で分割した。assets1〜5.js・assets_img.js は .31 とバイト一致。**変わったのは index.html だけ**（2,992,005 B、md5 56f1dcf9c3ff5652e0c57da26c0fdbe7）。http smoke（`gh-pages-tools/fb18/smoke_http_32.js`）は NG 0/130・JSエラー 0。push は監督側（承認待ち）。push するのは index.html の1ファイルだけ。
