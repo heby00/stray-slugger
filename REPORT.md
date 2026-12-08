@@ -66,3 +66,7 @@ sha256（先頭8桁…末尾8桁）: index.html `617a906a…6c4355a9` / assets1.
 ## fb18 更新（2026-12-08、build 2026-12-04.32、未push）
 
 本体 index.html（17,007,250 B）の5行目の後に meta 3行を足した分割前ファイル `gh-pages-tools/pre_split_32.html` を split3.py（3.4MB）で分割した。assets1〜5.js・assets_img.js は .31 とバイト一致。**変わったのは index.html だけ**（2,992,005 B、md5 56f1dcf9c3ff5652e0c57da26c0fdbe7）。http smoke（`gh-pages-tools/fb18/smoke_http_32.js`）は NG 0/130・JSエラー 0。push は監督側（承認待ち）。push するのは index.html の1ファイルだけ。
+
+## title_hires 更新（2026-12-09、build 2026-12-04.33）
+
+タイトル統合3件（高解像度背景・採用顔アイドル立ち絵・「異世界バット冒険」文言削除）。本体 index.html（17,145,142 B）の5行目の後に meta 3行を足した分割前ファイル `gh-pages-tools/pre_split_33.html` を split3.py（3.4MB）で分割。変わったのは index.html（3,099,885 B、md5 79337169aaecba2f49aee77de463315d）と assets_img.js（1,718,950 B、md5 9b48f57cbe6d9adda898467927043657）の2ファイル。assets1〜5.js は .32 とバイト一致。http smoke は NG 0/130・JSエラー 0、配信 BUILD_NO .33 を確認。
