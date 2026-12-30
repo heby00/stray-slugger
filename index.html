@@ -5097,7 +5097,7 @@ const S3_TEXT = {
   trueEndLines: ['白球が夜空を裂き、星々の彼方へ消えていった。', '静まり返った天頂球場に、朝焼けの光が差し込む。', 'エースは笑って、帽子を取った。', '「――いい試合だった」', '高野レンはバットを肩に担ぎ、新しい朝の打席へ歩き出した。']
 };
 // stage3：機能フラグ。s3RetrySnap＝延長戦スナップショット（テスト用）。公開時は false（false なら起動時に ss_snap_v1 を無条件で削除・UI 非表示）
-const FEATURE_FLAGS = { s3RetrySnap: true };
+const FEATURE_FLAGS = { s3RetrySnap: false }; /* public build: test snapshot off */
 const S3_POT_REFILL = true; // stage3：突入時、ポーションの空き1枠にランダム補充（この1行で外せる）
 // 階層(0始まり)→背景ゾーン 1:塔の入口 2:中庭・図書館 3:回廊・炎の間 4:魔王の間
 function zoneOf(f) { return f >= BAL.floors - 1 ? 4 : f <= 2 ? 1 : f <= 5 ? 2 : 3; }
@@ -14948,7 +14948,7 @@ function rTitle() {
       ${svTitle()}${snapBtnsHTML()}${s3BadgeOn() ? '<div class="s3badge">★天頂</div>' : ''}
       <div class="tnote serif">全${BAL.floors}階層の塔を登り、頂に巣食う魔王を打ち倒せ。</div>${tbTitle() /* TESTBOSS */}
     </div>${svTitleModal()}${credModal()}<div class="tcred"><button class="btn" onclick="A.cred(1)">クレジット</button></div>
-    ${BUILD_NEW ? `<div class="buildnew">${ico('✨')} 新版に更新されました<span class="nw">（build ${BUILD_NO}）</span></div>` : ''}<div class="buildno">build ${BUILD_NO}${ssqTag()}${attrOk() ? '' : ' no-attr'}</div>${fsOk() ? `<div class="tfs">${fsBtn()}</div>` : ''}
+    ${BUILD_NEW ? `<div class="buildnew">${ico('✨')} 新版に更新されました<span class="nw">（build ${BUILD_NO}）</span></div>` : ''}<div class="buildno">build ${BUILD_NO}${ssqTag()}</div>${fsOk() ? `<div class="tfs">${fsBtn()}</div>` : ''}
   </div>`;
 }
 // fb3 P1（項目1）：イントロもタイトルと同じ 256px タイトル絵（同じ大きさ・ループは時刻基準なので途切れない）。180px のスプライトはマップ入場（暗転フェード）から
@@ -17034,9 +17034,9 @@ const TB_DECKS = {
 };
 let TB_DECK = 'std';
 try { const d0 = localStorage.getItem('ss_tb_deck'); if (d0 && TB_DECKS[d0]) TB_DECK = d0; } catch (e) { /* noop */ }
-function tbDeckSel(k) { if (!TB_DECKS[k]) return; TB_DECK = k; try { localStorage.setItem('ss_tb_deck', k); } catch (e) { /* noop */ } render(); }
-function tbTitle() { return `<div class="tbx"><div class="tbh">🧪TEST ボス直行（正式版で削除）</div><div class="tbh" style="color:#c8d8ff">デッキ（各10枚）：${Object.keys(TB_DECKS).map(k => `<button class="btn${k === TB_DECK ? ' primary' : ''}" onclick="A.testDeck('${k}')">${TB_DECKS[k].n}</button>`).join('')}</div>${TB_N.map(([s, k, n]) => `<button class="btn" onclick="A.testBoss(${s},'${k}')">${n.replace(' ', '<span class="tbn"> ')}</span></button>`).join('')}</div>`; }
-function tbStart(st, kind) {
+function tbDeckSel(k) { return; /* public */ if (!TB_DECKS[k]) return; TB_DECK = k; try { localStorage.setItem('ss_tb_deck', k); } catch (e) { /* noop */ } render(); }
+function tbTitle() { return ''; } /* public build: TEST boss buttons hidden */
+function tbStart(st, kind) { return; /* public build: TEST boss disabled */
   try { AU.unlock(); } catch (e) { /* noop */ }
   UID = 1; C = null;
   const f = kind === 'boss' ? 9 : 5, up = id => mkCard(id, true), sp = (a, b, id, pu = [true, true]) => ({ uid: UID++, id: 'super', up: true, parts: [a, b], pu, bonus: { r: { R: 'R', S: 'SR', U: 'UR' }[id[0]], id } });
@@ -17052,9 +17052,9 @@ function tbStart(st, kind) {
 function tbEnd(win) { S.testRes = { win, t: C ? C.turn : 0 }; S.modal = null; S.zoom = null; S.screen = 'testend'; tbCkptClear(); try { FX.clear(); } catch (x) { /* noop */ } render(); }
 // fb73：タイトル送還（iOSメモリ破棄推定）対策。TEST戦闘の状態を別キーに退避し、再読み込み後に直前から再開する（本セーブには触れない）
 let TB_CKPT_T = 0, TB_CKPT_K = '';
-function tbCkpt() { try { if (!S || !S.testBoss || S.screen !== 'combat' || !C || C.over) return; const now = Date.now(), k = C.turn + '/' + C.en.length + '/' + C.en.reduce((t, e) => t + Math.max(0, e.hp), 0); if (now - TB_CKPT_T < 800 && k === TB_CKPT_K) return; TB_CKPT_T = now; TB_CKPT_K = k; localStorage.setItem('ss_testckpt', JSON.stringify({ at: now, S, C })); } catch (e) { /* noop */ } }
+function tbCkpt() { return; /* public */ try { if (!S || !S.testBoss || S.screen !== 'combat' || !C || C.over) return; const now = Date.now(), k = C.turn + '/' + C.en.length + '/' + C.en.reduce((t, e) => t + Math.max(0, e.hp), 0); if (now - TB_CKPT_T < 800 && k === TB_CKPT_K) return; TB_CKPT_T = now; TB_CKPT_K = k; localStorage.setItem('ss_testckpt', JSON.stringify({ at: now, S, C })); } catch (e) { /* noop */ } }
 function tbCkptClear() { try { localStorage.removeItem('ss_testckpt'); } catch (e) { /* noop */ } }
-function tbCkptRestore() { try { const d = JSON.parse(localStorage.getItem('ss_testckpt') || 'null'); if (!d || !d.S || !d.C || Date.now() - d.at > 15 * 60 * 1000) return false; S = d.S; C = d.C; S.screen = 'combat'; C.busy = 0; render(); toast('前回の中断を検知し、TEST戦闘の続きから再開しました'); return true; } catch (e) { return false; } }
+function tbCkptRestore() { return false; /* public */ try { const d = JSON.parse(localStorage.getItem('ss_testckpt') || 'null'); if (!d || !d.S || !d.C || Date.now() - d.at > 15 * 60 * 1000) return false; S = d.S; C = d.C; S.screen = 'combat'; C.busy = 0; render(); toast('前回の中断を検知し、TEST戦闘の続きから再開しました'); return true; } catch (e) { return false; } }
 function tbHTML() { const r = S.testRes || {}, t = S.testBoss, nm = (TB_N.find(x => x[0] === t.st && x[1] === t.kind) || [])[2];
   return `${titleBg()}<div class="title-screen tscreen tbend"><h2 class="serif">🧪 TEST結果：${r.win ? '勝利' : '敗北'}</h2><div class="tbh">${nm}・${(TB_DECKS[t.deck] || {}).n || ''}デッキ・${r.t}ターン</div> <!-- fb66A5d（項目5）：再戦は選択中デッキを引き継ぐ（TB_DECK は保持） --><div class="tbx"><button class="btn primary" onclick="A.testBoss(${t.st},'${t.kind}')">同じボスと再戦</button><button class="btn" onclick="A.restart()">タイトルへ戻る</button></div></div>`; }
 try { const st = document.createElement('style'); st.textContent = '.tbx{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px auto 0;max-width:560px}.tbx .btn{font-size:13px;padding:3px 8px;min-height:0;min-width:0}.tbh{width:100%;font-size:13px;color:#ffb0a0;text-align:center}.tbend .tbx .btn{font-size:18px;padding:8px 16px}.tbend h2{font-size:30px;color:#ffe08a}.tbend .tbh{font-size:20px}@media (max-width:600px){.tbn{display:none}.tbx{margin-top:4px}}.tbbadge{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:60;padding:0 8px;font-size:12px;font-weight:900;color:#3a0a00;background:#ffb060;border-radius:6px;pointer-events:none;opacity:.85}'; document.head.appendChild(st); } catch (e) { /* noop */ }
@@ -17320,7 +17320,7 @@ try { const mq = matchMedia('(orientation:landscape) and (max-height:540px) and 
 let RENDER_N = 0;
 try { window.SSQ_state = () => { const st = { b: BUILD_NO, scr: S ? S.screen : 'title', modal: S && S.modal || 0, fl: S && S.pos ? S.pos.f : null, turn: C ? C.turn : null, deck: S && S.deck ? S.deck.length : null, lite: LITE.isOn() ? 1 : 0, up: Math.round(performance.now() / 1000), rn: RENDER_N };
   try { st.eco = AU.isEco ? (AU.isEco() ? 1 : 0) : null; const i = AU.info(); st.bgm = i.song; st.au = i.state; } catch (e) { /* noop */ } return st; }; } catch (e) { /* noop */ }
-function ssqTag() { try { const q = window.SSQ; if (!q) return ''; const r = q.rs(); return `<span class="bn-ssq">boot ${q.boot}${r ? ' ↩' + r.from : ''}</span>`; } catch (e) { return ''; } }
+function ssqTag() { return ''; } /* public build: boot diagnostic hidden */
 /* fb9（項目3）：決定ボタン（data-once）の二重タップ防止。押した直後に disabled（画面は描き直しで新しいボタンになる）。描き直されずに残ったときだけ 1.5 秒後に戻す */
 try { document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-once]'); if (!b) return; if (b.dataset.done) { ev.stopImmediatePropagation(); ev.preventDefault(); return; } b.dataset.done = '1'; setTimeout(() => { b.disabled = true; }, 0); setTimeout(() => { if (b.isConnected) { b.disabled = false; delete b.dataset.done; } }, 1500); }, true); } catch (e) { /* noop */ }
 /* ===================== セーブ（build .22・統合仕様 hidden_files/save_synthesis.md） =====================
